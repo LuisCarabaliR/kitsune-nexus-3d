@@ -124,3 +124,8 @@ h1 { margin: .35rem 0; font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -.
   .game-shell .accessibility-note { display: none; }
 }
 .station-panel.final-hidden { display: none; }
+.victory-overlay { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 1rem; background: rgba(4, 7, 24, .55); }
+.victory-card { max-width: 460px; padding: clamp(1.4rem, 4vw, 2.5rem); text-align: center; border: 1px solid rgba(132, 255, 226, .65); border-radius: 1.4rem; background: linear-gradient(145deg, rgba(11, 19, 48, .96), rgba(37, 18, 75, .95)); box-shadow: 0 0 70px rgba(97, 255, 218, .2); }
+.victory-card h2 { margin: .35rem 0; color: #efffff; font-size: clamp(2rem, 5vw, 3rem); }
+.victory-card p { line-height: 1.55; color: #e0eaff; }
+.victory-card .victory-reward { color: #a8ffe0; font-weight: 800; letter-spacing: .08em; }

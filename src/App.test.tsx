@@ -27,6 +27,10 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /Iniciar desafío central/i }))
     for (let index = 0; index < 4; index += 1) fireEvent.click(screen.getByRole('button', { name: /Completar objetivo actual/i }))
     expect(screen.getByText(/Lumi sincronizó el núcleo central/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Misión cumplida/i })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Regresar a la plaza/i }))
+    expect(screen.getByText(/Lumi sincronizó el núcleo central/i)).toBeInTheDocument()
+    expect(screen.getByText(/Núcleos estabilizados: 3\/3/i)).toBeInTheDocument()
   })
   it('shows the three station names and a selected station panel', () => {
     render(<App />)

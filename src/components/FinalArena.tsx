@@ -1,6 +1,7 @@
 import { Sparkles, Stars, Text } from '@react-three/drei'
 import { useEffect, useRef } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
+import type { Group } from 'three'
 import { NexusExplorer } from './NexusExplorer'
 
 type Props = { step: number, complete: boolean, onAction: (index: number) => void, onReturn: () => void }
@@ -10,6 +11,17 @@ const markers = [
   { x: -4, z: -9, label: '3 · DOBLE SALTO', color: '#ffba59' },
   { x: 0, z: -19, label: '4 · SINCRONIZA CON E', color: '#c8a0ff' },
 ]
+
+function VictoryEffect() {
+  const rings = useRef<Group>(null)
+  useFrame(({ clock }) => { if (rings.current) rings.current.rotation.y = clock.elapsedTime * 0.65 })
+  return <group position={[0, 0.7, -19]}>
+    <pointLight color="#9dffe3" intensity={45} distance={25} />
+    <Sparkles count={180} scale={[12, 10, 12]} size={4} speed={0.7} color="#b8ffdf" />
+    <group ref={rings}>{[0, 1, 2].map((index) => <mesh key={index} rotation={[Math.PI / 2 + index * 0.6, index * 0.7, 0]}><torusGeometry args={[2 + index * 0.5, 0.045, 10, 64]} /><meshBasicMaterial color={index === 1 ? '#ffe7a1' : '#8affef'} transparent opacity={0.8} /></mesh>)}</group>
+    <Text position={[0, 3.2, 0]} fontSize={0.46} color="#d6ffef" anchorX="center">NEXUS ESTABILIZADO</Text>
+  </group>
+}
 
 export function FinalArena({ step, complete, onAction, onReturn }: Props) {
   const { camera } = useThree()
@@ -40,8 +52,9 @@ export function FinalArena({ step, complete, onAction, onReturn }: Props) {
       {index === step && !complete && <pointLight color={marker.color} intensity={15} distance={8} />}
     </group>)}
     <group position={[0, 0.7, -19]}><mesh><icosahedronGeometry args={[1.05, 2]} /><meshStandardMaterial color={complete ? '#8dffe0' : '#b787ff'} emissive={complete ? '#57ffc3' : '#7550ce'} emissiveIntensity={2} metalness={0.7} /></mesh><mesh rotation={[1, 0.2, 0]}><torusGeometry args={[1.6, 0.07, 12, 64]} /><meshBasicMaterial color="#8cefff" /></mesh></group>
+    {complete && <VictoryEffect />}
     <group position={[0, 0, 12]} onClick={(event) => { event.stopPropagation(); onReturn() }}><mesh><torusGeometry args={[1.1, 0.14, 16, 64]} /><meshStandardMaterial color="#64eaff" emissive="#286fff" emissiveIntensity={1.5} /></mesh><Text position={[0, 1.6, 0]} color="#fff" fontSize={0.25} anchorX="center">VOLVER AL NEXUS</Text></group>
-    <NexusExplorer initialPosition={[0, -0.7, 9]} abilities={['neon', 'wind', 'mecha']} onMove={(position) => {
+    <NexusExplorer initialPosition={[0, -0.7, 9]} abilities={['neon', 'wind', 'mecha']} celebrating={complete} onMove={(position) => {
       if (Math.hypot(position[0] - markers[0].x, position[2] - markers[0].z) > 2) enteredRun.current = false
     }} onAbility={(ability, position) => {
       const index = ability === 'run' ? 0 : ability === 'pulse' ? 1 : 2

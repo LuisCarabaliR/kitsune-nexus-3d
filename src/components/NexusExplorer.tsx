@@ -16,6 +16,7 @@ type NexusExplorerProps = {
   onInteract?: (position: [number, number, number]) => void
   abilities?: readonly ('neon' | 'wind' | 'mecha')[]
   onAbility?: (ability: 'run' | 'pulse' | 'jump', position: [number, number, number]) => void
+  celebrating?: boolean
 }
 
 const avatarUrl = `${import.meta.env.BASE_URL}assets/lumi-hero.vrm`
@@ -111,7 +112,7 @@ export function VrmLumi({ moving, running, jumpStage, celebrating = false }: { m
   </group>
 }
 
-export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], initialPosition = [0, -0.7, 4.8] }: NexusExplorerProps) {
+export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], celebrating = false, initialPosition = [0, -0.7, 4.8] }: NexusExplorerProps) {
   const { camera, controls } = useThree()
   const explorer = useRef<Group>(null)
   const moving = useRef(false)
@@ -196,7 +197,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], i
     <group ref={explorer} position={initialPosition} scale={1.08}>
       <group position={[0, 0.55, 0]}>
         <group ref={pulse} visible={false} position={[0, 0.7, 0.6]}><mesh><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#66ffd8" /></mesh><pointLight color="#66ffd8" intensity={6} distance={3} /></group>
-        <VrmLumi moving={moving} running={runningMotion} jumpStage={jumpStage} />
+        <VrmLumi moving={moving} running={runningMotion} jumpStage={jumpStage} celebrating={celebrating} />
         <group ref={doubleSpark} visible={false} position={[0, -0.45, 0]} rotation={[-Math.PI / 2, 0, 0]}><mesh><torusGeometry args={[0.55, 0.06, 12, 48]} /><meshBasicMaterial color="#88fff1" transparent opacity={0.85} /></mesh></group>
         <mesh position={[0, -1.48, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.58, 0.67, 40]} /><meshBasicMaterial color="#b486ff" transparent opacity={0.78} /></mesh>
         <pointLight position={[0, 0.35, 0.25]} color="#7cecff" intensity={1.1} distance={3.5} />

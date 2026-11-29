@@ -56,6 +56,15 @@ export default function App() {
           setRoomMission(next)
           if (next.phase === 'success') { setExploration((current) => exploreStation(current, selectedStation.id)); setMission((current) => activateCore(current, selectedStation.id)) }
         }} />
+        {mode === 'final' && finalChallenge.complete && <section className="victory-overlay" role="region" aria-labelledby="victory-title" aria-live="polite">
+          <div className="victory-card">
+            <p className="panel-label">DESAFÍO FINAL COMPLETADO</p>
+            <h2 id="victory-title">¡Misión cumplida!</h2>
+            <p>Lumi reunió las tres energías y estabilizó el núcleo central. Los portales vuelven a estar en armonía.</p>
+            <p className="victory-reward">✦ Guardiana del Nexus ✦</p>
+            <button className="room-action" type="button" onClick={leaveRoom}>Regresar a la plaza</button>
+          </div>
+        </section>}
         <header className="game-hud" aria-labelledby="page-title">
           <p className="eyebrow">NEXUS CENTRAL · EXPERIENCIA WEB 3D</p>
           <h1 id="page-title">Kitsune Nexus 3D</h1>
