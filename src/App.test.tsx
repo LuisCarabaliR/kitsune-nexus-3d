@@ -25,10 +25,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /Activar núcleo de Santuario del Viento/i }))
     fireEvent.click(screen.getByRole('button', { name: /Activar núcleo de Hangar Mecha/i }))
     fireEvent.click(screen.getByRole('button', { name: /Iniciar desafío central/i }))
-    fireEvent.click(screen.getByRole('button', { name: /1 · Ciudad Neón/i }))
-    fireEvent.click(screen.getByRole('button', { name: /3 · Hangar Mecha/i }))
-    fireEvent.click(screen.getByRole('button', { name: /2 · Santuario del Viento/i }))
-    fireEvent.click(screen.getByRole('button', { name: /1 · Ciudad Neón/i }))
+    for (let index = 0; index < 4; index += 1) fireEvent.click(screen.getByRole('button', { name: /Completar objetivo actual/i }))
     expect(screen.getByText(/Lumi sincronizó el núcleo central/i)).toBeInTheDocument()
   })
   it('shows the three station names and a selected station panel', () => {

@@ -23,6 +23,8 @@ export default function App() {
   const exploredCount = explorationCount(exploration)
   const activeRelics = relicProgress(roomMission)
   const missionReady = isMissionReady(roomMission)
+  const finalObjectives = ['Corre hasta la plataforma rosa manteniendo Shift.', 'Acércate al receptor verde y lanza un pulso con Q.', 'En la plataforma naranja, pulsa Espacio dos veces en el aire.', 'Llega al núcleo del fondo y pulsa E para estabilizarlo.']
+  const startFinal = () => { if (progress === 3) { setFinalStarted(true); setMode('final') } }
   useEffect(() => {
     saveExplorationProgress(window.localStorage, exploration)
   }, [exploration])
@@ -48,7 +50,7 @@ export default function App() {
           setChosenOption(null)
           setRoomMission(createMissionState(id))
           setMode(enterRoom(id).mode)
-        }} mode={mode} station={selectedStation} activeCoreIds={mission.activeCoreIds} onActivateCore={(id) => setMission((currentMission) => activateCore(currentMission, id))} finalUnlocked={progress === 3} finalAvailable={progress === 3 && finalStarted} finalComplete={finalChallenge.complete} onStartFinal={() => { if (progress === 3) setFinalStarted(true) }} onResonance={(index) => setFinalChallenge((current) => playResonance(current, index))} onReturnToNexus={leaveRoom} missionState={roomMission} onActivateRelic={(relicId) => setRoomMission((current) => activateRelic(current, relicId))} onMissionAnswer={(option) => {
+        }} mode={mode} station={selectedStation} activeCoreIds={mission.activeCoreIds} onActivateCore={(id) => setMission((currentMission) => activateCore(currentMission, id))} finalUnlocked={progress === 3} finalAvailable={progress === 3 && finalStarted} finalComplete={finalChallenge.complete} finalStep={finalChallenge.step} onStartFinal={startFinal} onResonance={(index) => setFinalChallenge((current) => playResonance(current, index))} onReturnToNexus={leaveRoom} missionState={roomMission} onActivateRelic={(relicId) => setRoomMission((current) => activateRelic(current, relicId))} onMissionAnswer={(option) => {
           const next = answerMission(roomMission, selectedStation, option)
           setChosenOption(option)
           setRoomMission(next)
@@ -73,16 +75,16 @@ export default function App() {
           </div>
           {progress === stations.length && <section aria-label="Prueba final de resonancia">
             <p className="panel-label">PRUEBA FINAL · RESONANCIA CENTRAL</p>
-            {finalChallenge.complete ? <p className="mission-complete" role="status">¡Nexus estabilizado! Lumi sincronizó el núcleo central.</p> : !finalStarted ? <><p>Los tres núcleos están activos. Acércate al núcleo central y pulsa E, o inicia el desafío aquí.</p><button className="room-action" type="button" onClick={() => setFinalStarted(true)}>Iniciar desafío central</button></> : <>
-              <p>Sincroniza las plataformas en este orden: 1 · 3 · 2 · 1. En la 1 corre con Shift, en la 3 pulsa Espacio dos veces para hacer doble salto y en la 2 lanza un pulso con Q. También puedes usar E, clic o los botones.</p>
-              <p role="status">Secuencia: {finalChallenge.step}/4 · Intentos fallidos: {finalChallenge.mistakes}</p>
-              <div className="core-actions">{stations.map((station, index) => <button key={station.id} className="core-action" type="button" onClick={() => setFinalChallenge((current) => playResonance(current, index))}>{index + 1} · {station.name}</button>)}</div>
+            {finalChallenge.complete ? <p className="mission-complete" role="status">¡Nexus estabilizado! Lumi sincronizó el núcleo central.</p> : mode !== 'final' ? <><p>Los tres núcleos están activos. Acércate al núcleo central y pulsa E para entrar en la arena final.</p><button className="room-action" type="button" onClick={startFinal}>{finalStarted ? 'Volver a la arena final' : 'Iniciar desafío central'}</button></> : <>
+              <p role="status">Objetivo {finalChallenge.step + 1}/4: {finalObjectives[finalChallenge.step]}</p>
+              <button className="core-action" type="button" onClick={() => setFinalChallenge((current) => playResonance(current, current.step))}>Completar objetivo actual (alternativa)</button>
             </>}
+            {mode === 'final' && <button className="room-action secondary" type="button" onClick={leaveRoom}>Volver al Nexus</button>}
           </section>}
           {exploredCount > 0 && <button className="room-action secondary reset-action" type="button" onClick={() => { clearExplorationProgress(window.localStorage); setExploration(createExplorationProgress()); setMission(createMission()); setFinalChallenge(createFinalChallenge()); setFinalStarted(false) }}>Reiniciar</button>}
         </section>
-        <aside className="station-panel" aria-live="polite">
-          <p className="panel-label">{mode === 'room' ? 'SALA ACTIVA' : 'ESTACIÓN SELECCIONADA'}</p>
+        <aside className={mode === 'final' ? 'station-panel final-hidden' : 'station-panel'} aria-live="polite">
+          <p className="panel-label">{mode === 'final' ? 'ARENA FINAL' : mode === 'room' ? 'SALA ACTIVA' : 'ESTACIÓN SELECCIONADA'}</p>
           <h2>{mode === 'room' ? `Sala: ${selectedStation.name}` : selectedStation.name}</h2>
           <p>{mode === 'room' ? selectedStation.room.mission : selectedStation.description}</p>
           <div className="theme-swatches" aria-label={`Colores de ${selectedStation.name}`}>
@@ -118,10 +120,10 @@ export default function App() {
               <p className="challenge-feedback">Una primera falla altera el núcleo. A la segunda, la grieta dimensional se abre bajo la exploradora.</p>
             </section> : <button className="room-action" type="button" onClick={() => { setChallengeOpen(true); setChosenOption(null); setRoomMission(startMission(createMissionState(selectedStation.id))) }}>Activar misión 3D</button>}
             <button className="room-action secondary" type="button" onClick={leaveRoom}>Volver al Nexus</button>
-          </> : <>
+          </> : mode === 'nexus' ? <>
             <button className="room-action" type="button" onClick={enterSelectedRoom}>Entrar a {selectedStation.name}</button>
             <p className="hint">Los núcleos son opcionales: entra a cualquier portal, completa el desafío si quieres y vuelve para explorar otro.</p>
-          </>}
+          </> : <p className="hint">Sigue los objetivos y usa las tres habilidades de Lumi.</p>}
         </aside>
         <nav aria-label="Estaciones del Nexus" className="station-nav game-nav">
           {stations.map((station) => (

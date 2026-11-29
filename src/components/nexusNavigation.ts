@@ -1,6 +1,6 @@
 import type { Station } from '../data/stations'
 
-export type ExperienceMode = 'nexus' | 'room'
+export type ExperienceMode = 'nexus' | 'room' | 'final'
 
 export type ExperienceState = {
   mode: ExperienceMode

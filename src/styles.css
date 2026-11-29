@@ -123,3 +123,4 @@ h1 { margin: .35rem 0; font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -.
   .profile-dock { display: none; }
   .game-shell .accessibility-note { display: none; }
 }
+.station-panel.final-hidden { display: none; }

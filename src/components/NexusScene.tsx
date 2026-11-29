@@ -11,6 +11,7 @@ import { plazaCameraPose } from './plazaCamera'
 import { roomCameraOrbit } from './roomCameraControls'
 import { Suspense, useRef } from 'react'
 import type { RoomMissionState } from './nexusExploration'
+import { FinalArena } from './FinalArena'
 
 type NexusSceneProps = {
   onSelect: (id: Station['id']) => void
@@ -27,6 +28,7 @@ type NexusSceneProps = {
   finalComplete?: boolean
   onStartFinal?: () => void
   onResonance?: (index: number) => void
+  finalStep?: number
 }
 
 const corePositions: Record<Station['id'], [number, number, number]> = {
@@ -146,19 +148,19 @@ function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, f
   </>
 }
 
-export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], activeCoreIds = [], onActivateCore = () => {}, onReturnToNexus = () => {}, missionState, onMissionAnswer = () => {}, onActivateRelic = () => {}, finalAvailable = false, finalUnlocked = false, finalComplete = false, onStartFinal = () => {}, onResonance = () => {} }: NexusSceneProps) {
+export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], activeCoreIds = [], onActivateCore = () => {}, onReturnToNexus = () => {}, missionState, onMissionAnswer = () => {}, onActivateRelic = () => {}, finalAvailable = false, finalUnlocked = false, finalComplete = false, finalStep = 0, onStartFinal = () => {}, onResonance = () => {} }: NexusSceneProps) {
   return (
     <div className="nexus-canvas" role="img" aria-label="Escena 3D del Nexus Central con tres portales explorables">
       <Canvas camera={{ position: initialPlazaCamera.position, fov: 54 }} shadows dpr={[1, 1.5]}>
         <Suspense fallback={null}>
-          {mode === 'room' ? <NexusRoom station={station} onReturn={onReturnToNexus} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={finalAvailable} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
+          {mode === 'room' ? <NexusRoom station={station} onReturn={onReturnToNexus} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : mode === 'final' ? <FinalArena step={finalStep} complete={finalComplete} onAction={onResonance} onReturn={onReturnToNexus} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={false} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
         </Suspense>
         <OrbitControls
           makeDefault
           enablePan={false}
           enableDamping
           dampingFactor={0.08}
-          target={mode === 'nexus' ? initialPlazaCamera.target : [0, 0.35, 1]}
+          target={mode === 'room' ? [0, 0.35, 1] : initialPlazaCamera.target}
           minDistance={mode === 'nexus' ? 16 : roomCameraOrbit.minDistance}
           maxDistance={mode === 'nexus' ? 48 : roomCameraOrbit.maxDistance}
           minPolarAngle={mode === 'nexus' ? 0 : roomCameraOrbit.minPolarAngle}
