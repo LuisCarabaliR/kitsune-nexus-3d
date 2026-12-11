@@ -1,6 +1,8 @@
 import { Float, Text } from '@react-three/drei'
-import { taxiStops } from './neonTaxi'
-export function NeonDistrict() {
+import { taxiStopsForWorld } from './neonTaxi'
+import type { RoomId } from './roomMovement'
+export function TaxiStations({ world }: { world: RoomId }) {
+  const taxiStops = taxiStopsForWorld(world)
   return <group>
     {taxiStops.map((stop, index) => <group key={stop.name} position={[stop.position[0], -1.3, stop.position[2]]}>
       <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[3, 3, 0.14, 48]} /><meshStandardMaterial color="#172640" metalness={0.8} roughness={0.3} /></mesh>
@@ -14,6 +16,10 @@ export function NeonDistrict() {
       <Text position={[0, 1.95, 0]} fontSize={0.17} color="#ffffff" anchorX="center">{`SUBIR CON E → ${taxiStops[(index + 1) % taxiStops.length].name}`}</Text>
       <pointLight position={[0, 2, 0]} color="#4ae8ff" intensity={12} distance={9} />
     </group>)}
+  </group>
+}
+export function NeonDistrict() {
+  return <group>
     {[-1, 1].map(side => <group key={side} position={[side * 25, -1.35, -30]}>
       <mesh position={[0, 0.08, 0]}><cylinderGeometry args={[8, 8, 0.16, 64]} /><meshStandardMaterial color={side > 0 ? '#122640' : '#251a42'} metalness={0.65} roughness={0.38} /></mesh>
       <mesh position={[0, 0.18, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[7.5, 7.6, 64]} /><meshBasicMaterial color={side > 0 ? '#31e6ff' : '#ec5fff'} /></mesh>

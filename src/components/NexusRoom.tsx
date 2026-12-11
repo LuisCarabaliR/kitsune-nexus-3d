@@ -12,7 +12,7 @@ import { advanceJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelo
 import { isMissionReady, missionGateAtPosition, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
 import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
-import { NeonDistrict } from './NeonDistrict'
+import { NeonDistrict, TaxiStations } from './NeonDistrict'
 import { taxiDestination, taxiRidePosition } from './neonTaxi'
 
 type NexusRoomProps = {
@@ -52,7 +52,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
         event.preventDefault()
         if (!event.repeat) jumpQueued.current = true
       }
-      if (event.code === 'KeyE' && (missionActive || station.id === 'neon') && !event.repeat) {
+      if (event.code === 'KeyE' && !event.repeat) {
         event.preventDefault()
         interactQueued.current = true
       }
@@ -116,7 +116,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     if (orbit) followExplorer(camera.position, orbit.target, cameraTarget.current.set(explorer.current.position.x, 0.35 + jump.current.height, explorer.current.position.z))
     if (interactQueued.current) {
       const position: [number, number, number] = [explorer.current.position.x, 0, explorer.current.position.z]
-      const taxi = station.id === 'neon' ? taxiDestination(position) : null
+      const taxi = taxiDestination(position, station.id)
       if (taxi) {
         ride.current = { from: position, to: taxi, elapsed: 0 }
         if (rideVehicle.current) rideVehicle.current.visible = true
@@ -333,6 +333,7 @@ export function NexusRoom({ station, onReturn, missionState, onMissionAnswer, on
           <meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.5} metalness={0.7} roughness={0.17} />
         </mesh>
       </Float>
+      <TaxiStations world={station.id} />
       {station.id === 'neon' && <NeonDistrict />}
       <RoomArchitecture station={station} />
       <group position={[0, 1.015, 0]} scale={1.7}><StationLandscape station={station} /></group>
