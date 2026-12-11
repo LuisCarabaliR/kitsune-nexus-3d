@@ -34,6 +34,11 @@ export default function App() {
     setRoomMission(createMissionState(selectedId))
     setMode(returnToNexus({ mode, stationId: selectedId }).mode)
   }
+  const startRoomChallenge = () => {
+    setChallengeOpen(true)
+    setChosenOption(null)
+    setRoomMission((current) => current.phase === 'idle' ? startMission(current) : current)
+  }
   const enterSelectedRoom = () => {
     setChallengeOpen(false)
     setChosenOption(null)
@@ -50,7 +55,7 @@ export default function App() {
           setChosenOption(null)
           setRoomMission(createMissionState(id))
           setMode(enterRoom(id).mode)
-        }} mode={mode} station={selectedStation} activeCoreIds={mission.activeCoreIds} onActivateCore={(id) => setMission((currentMission) => activateCore(currentMission, id))} finalUnlocked={progress === 3} finalAvailable={progress === 3 && finalStarted} finalComplete={finalChallenge.complete} finalStep={finalChallenge.step} onStartFinal={startFinal} onResonance={(index) => setFinalChallenge((current) => playResonance(current, index))} onReturnToNexus={leaveRoom} missionState={roomMission} onActivateRelic={(relicId) => setRoomMission((current) => activateRelic(current, relicId))} onMissionAnswer={(option) => {
+        }} mode={mode} station={selectedStation} activeCoreIds={mission.activeCoreIds} onActivateCore={(id) => setMission((currentMission) => activateCore(currentMission, id))} finalUnlocked={progress === 3} finalAvailable={progress === 3 && finalStarted} finalComplete={finalChallenge.complete} finalStep={finalChallenge.step} onStartFinal={startFinal} onResonance={(index) => setFinalChallenge((current) => playResonance(current, index))} onReturnToNexus={leaveRoom} onStartRoomMission={startRoomChallenge} missionState={roomMission} onActivateRelic={(relicId) => setRoomMission((current) => activateRelic(current, relicId))} onMissionAnswer={(option) => {
           const next = answerMission(roomMission, selectedStation, option)
           setChosenOption(option)
           setRoomMission(next)
@@ -127,7 +132,7 @@ export default function App() {
               </div>}
               <p className="mission-progress">Fallas de estabilidad: {roomMission.failures}/2</p>
               <p className="challenge-feedback">Una primera falla altera el núcleo. A la segunda, la grieta dimensional se abre bajo la exploradora.</p>
-            </section> : <button className="room-action" type="button" onClick={() => { setChallengeOpen(true); setChosenOption(null); setRoomMission(startMission(createMissionState(selectedStation.id))) }}>Activar misión 3D</button>}
+            </section> : <button className="room-action" type="button" onClick={startRoomChallenge}>Activar misión 3D</button>}
             <button className="room-action secondary" type="button" onClick={leaveRoom}>Volver al Nexus</button>
           </> : mode === 'nexus' ? <>
             <button className="room-action" type="button" onClick={enterSelectedRoom}>Entrar a {selectedStation.name}</button>

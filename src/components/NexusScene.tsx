@@ -20,6 +20,7 @@ type NexusSceneProps = {
   activeCoreIds?: readonly Station['id'][]
   onActivateCore?: (id: Station['id']) => void
   onReturnToNexus?: () => void
+  onStartRoomMission?: () => void
   missionState?: RoomMissionState
   onMissionAnswer?: (option: number) => void
   onActivateRelic?: (relicId: number) => void
@@ -148,12 +149,12 @@ function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, f
   </>
 }
 
-export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], activeCoreIds = [], onActivateCore = () => {}, onReturnToNexus = () => {}, missionState, onMissionAnswer = () => {}, onActivateRelic = () => {}, finalAvailable = false, finalUnlocked = false, finalComplete = false, finalStep = 0, onStartFinal = () => {}, onResonance = () => {} }: NexusSceneProps) {
+export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], activeCoreIds = [], onActivateCore = () => {}, onReturnToNexus = () => {}, onStartRoomMission = () => {}, missionState, onMissionAnswer = () => {}, onActivateRelic = () => {}, finalAvailable = false, finalUnlocked = false, finalComplete = false, finalStep = 0, onStartFinal = () => {}, onResonance = () => {} }: NexusSceneProps) {
   return (
     <div className="nexus-canvas" role="img" aria-label="Escena 3D del Nexus Central con tres portales explorables">
       <Canvas camera={{ position: initialPlazaCamera.position, fov: 54 }} shadows dpr={[1, 1.5]}>
         <Suspense fallback={null}>
-          {mode === 'room' ? <NexusRoom station={station} onReturn={onReturnToNexus} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : mode === 'final' ? <FinalArena step={finalStep} complete={finalComplete} onAction={onResonance} onReturn={onReturnToNexus} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={false} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
+          {mode === 'room' ? <NexusRoom station={station} onReturn={onReturnToNexus} onStartMission={onStartRoomMission} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : mode === 'final' ? <FinalArena step={finalStep} complete={finalComplete} onAction={onResonance} onReturn={onReturnToNexus} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={false} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
         </Suspense>
         <OrbitControls
           makeDefault

@@ -14,16 +14,18 @@ import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
 import { NeonDistrict, TaxiStations } from './NeonDistrict'
 import { taxiDestination, taxiRidePosition } from './neonTaxi'
+import { missionEntranceAt, missionEntrances } from './missionEntrance'
 
 type NexusRoomProps = {
   station: Station
   onReturn: () => void
+  onStartMission: () => void
   missionState?: RoomMissionState
   onMissionAnswer: (option: number) => void
   onActivateRelic: (relicId: number) => void
 }
 
-function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean }) {
+function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean }) {
   const pressedKeys = useRef(new Set<string>())
   const moving = useRef(false)
   const jumpQueued = useRef(false)
@@ -105,6 +107,12 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       const next = moveRoomExplorer(station.id, [explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta)
       explorer.current.position.x = next[0]
       explorer.current.position.z = next[2]
+      if (missionEntranceAt(station.id, next)) {
+        explorer.current.position.set(0, -0.7, 4.4)
+        velocity.current = [0, 0, 0]
+        onStartMission()
+        return
+      }
       if (!returning.current && Math.hypot(next[0], next[2] - 8) < 0.9) {
         returning.current = true
         onReturn()
@@ -299,13 +307,13 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
   </group>
 }
 
-export function NexusRoom({ station, onReturn, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
+export function NexusRoom({ station, onReturn, onStartMission, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
   const missionActive = missionState?.phase === 'active'
   const missionReady = missionState ? isMissionReady(missionState) : false
   const inVoid = missionState?.phase === 'void'
   return (
     <group>
-      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
+      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onStartMission={onStartMission} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={['#070512']} />
       <fog attach="fog" args={['#070512', station.id === 'neon' ? 60 : 28, station.id === 'neon' ? 120 : 75]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
@@ -333,6 +341,13 @@ export function NexusRoom({ station, onReturn, missionState, onMissionAnswer, on
           <meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.5} metalness={0.7} roughness={0.17} />
         </mesh>
       </Float>
+      {missionEntrances(station.id).map(([x, , z], index) => <group key={`mission-entrance-${index}`} position={[x, 0.1, z]}>
+        <mesh><torusGeometry args={[1, 0.13, 16, 64]} /><meshStandardMaterial color={station.theme.secondary} emissive={station.theme.primary} emissiveIntensity={2} /></mesh>
+        <mesh><circleGeometry args={[0.86, 48]} /><meshBasicMaterial color={station.theme.secondary} transparent opacity={0.42} side={2} /></mesh>
+        <pointLight color={station.theme.secondary} intensity={8} distance={5} />
+        <Text position={[0, 1.5, 0]} maxWidth={4} textAlign="center" fontSize={0.2} color="#ffffff" anchorX="center">PRUEBA DEL NÚCLEO</Text>
+        <Text position={[0, 1.2, 0]} fontSize={0.14} color="#ffffff" anchorX="center">ATRAVIESA PARA ENTRAR</Text>
+      </group>)}
       <TaxiStations world={station.id} />
       {station.id === 'neon' && <NeonDistrict />}
       <RoomArchitecture station={station} />
