@@ -13,7 +13,7 @@ import { isMissionReady, missionGateAtPosition, missionRelicPositions, relicAtPo
 import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
 import { NeonDistrict } from './NeonDistrict'
-import { taxiDestination } from './neonTaxi'
+import { taxiDestination, taxiRidePosition } from './neonTaxi'
 
 type NexusRoomProps = {
   station: Station
@@ -33,6 +33,8 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
   const interactQueued = useRef(false)
   const explorer = useRef<Group>(null)
   const returning = useRef(false)
+  const ride = useRef<{ from: [number, number, number]; to: [number, number, number]; elapsed: number } | null>(null)
+  const rideVehicle = useRef<Group>(null)
   const cameraTarget = useRef(new Vector3())
   const { camera, controls } = useThree()
   const steer = useFollowTurn(controls as OrbitControlsImpl | null)
@@ -70,6 +72,24 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
 
   useFrame((_, delta) => {
     if (!explorer.current) return
+    if (ride.current) {
+      const flight = ride.current
+      flight.elapsed = Math.min(6, flight.elapsed + delta)
+      const [x, y, z] = taxiRidePosition(flight.from, flight.to, flight.elapsed / 6)
+      explorer.current.position.set(x, -0.7 + y, z)
+      moving.current = false
+      jumpStage.current = 0
+      jumpQueued.current = false
+      interactQueued.current = false
+      const orbit = controls as OrbitControlsImpl | null
+      if (orbit) followExplorer(camera.position, orbit.target, cameraTarget.current.set(x, 0.35 + y, z))
+      if (flight.elapsed >= 6) {
+        ride.current = null
+        if (rideVehicle.current) rideVehicle.current.visible = false
+        pressedKeys.current.clear()
+      }
+      return
+    }
     const input = movementFromKeys(pressedKeys.current)
     const orbitTarget = (controls as OrbitControlsImpl | null)?.target
     const direction = steer(input, camera, orbitTarget?.x ?? explorer.current.position.x, orbitTarget?.z ?? explorer.current.position.z, explorer.current.rotation.y, delta)
@@ -98,7 +118,9 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       const position: [number, number, number] = [explorer.current.position.x, 0, explorer.current.position.z]
       const taxi = station.id === 'neon' ? taxiDestination(position) : null
       if (taxi) {
-        explorer.current.position.set(taxi[0], -0.7, taxi[2])
+        ride.current = { from: position, to: taxi, elapsed: 0 }
+        if (rideVehicle.current) rideVehicle.current.visible = true
+        explorer.current.rotation.y = Math.atan2(taxi[0] - position[0], taxi[2] - position[2])
         velocity.current = [0, 0, 0]
         jump.current = { height: 0, velocity: 0 }
       }
@@ -117,6 +139,12 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
   })
 
   return <group ref={explorer} position={[0, -0.7, 4.4]} rotation={[0, Math.PI, 0]}>
+    <group ref={rideVehicle} visible={false} position={[0, 0, 0]}>
+      <mesh><boxGeometry args={[2.5, 0.35, 3.1]} /><meshStandardMaterial color="#3275a2" emissive="#125776" emissiveIntensity={1.4} metalness={0.5} roughness={0.35} /></mesh>
+      <mesh position={[0, 0.25, -1.15]}><boxGeometry args={[2.2, 0.45, 0.35]} /><meshStandardMaterial color="#55dfff" emissive="#185fa6" metalness={0.8} /></mesh>
+      {[-1, 1].map(side => <mesh key={side} position={[side * 1.05, -0.22, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.32, 0.07, 10, 32]} /><meshBasicMaterial color="#ff4ce4" /></mesh>)}
+      <pointLight position={[0, -0.3, 0]} color="#4ae8ff" intensity={8} distance={5} />
+    </group>
     <group position={[0, 0.55, 0]}>
       <VrmLumi moving={moving} jumpStage={jumpStage} celebrating={celebrating} />
       <mesh position={[0, -1.48, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.58, 0.67, 40]} /><meshBasicMaterial color="#b486ff" transparent opacity={0.78} /></mesh>

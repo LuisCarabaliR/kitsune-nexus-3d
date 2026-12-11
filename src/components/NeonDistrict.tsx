@@ -11,7 +11,7 @@ export function NeonDistrict() {
         {[-1, 1].map(side => <mesh key={side} position={[side * 1.1, 0.32, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[0.36, 0.09, 10, 32]} /><meshBasicMaterial color="#ff4ce4" /></mesh>)}
       </Float>
       <Text position={[0, 2.35, 0]} fontSize={0.3} color="#b4faff" anchorX="center">{`AEROTAXI · ${stop.name}`}</Text>
-      <Text position={[0, 1.95, 0]} fontSize={0.17} color="#ffffff" anchorX="center">{`ACÉRCATE Y PULSA E → ${taxiStops[(index + 1) % taxiStops.length].name}`}</Text>
+      <Text position={[0, 1.95, 0]} fontSize={0.17} color="#ffffff" anchorX="center">{`SUBIR CON E → ${taxiStops[(index + 1) % taxiStops.length].name}`}</Text>
       <pointLight position={[0, 2, 0]} color="#4ae8ff" intensity={12} distance={9} />
     </group>)}
     {[-1, 1].map(side => <group key={side} position={[side * 25, -1.35, -30]}>
