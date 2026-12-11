@@ -14,12 +14,6 @@ function City() {
         <mesh position={[0, height + 0.28, 0]}><boxGeometry args={[0.1, 0.6, 0.1]} /><meshBasicMaterial color="#ff58d8" /></mesh>
       </group>
     })}
-    {[-1, 1].map((side) => <group key={side} position={[side * 9.6, -1.15, 2]}>
-      <mesh position={[0, 0.35, 0]}><boxGeometry args={[3.5, 0.7, 1.4]} /><meshStandardMaterial color="#1b2f4d" metalness={0.85} roughness={0.25} /></mesh>
-      <mesh position={[0, 0.78, 0]}><boxGeometry args={[1.8, 0.45, 1.1]} /><meshStandardMaterial color="#4fdcff" emissive="#1449a0" metalness={0.8} roughness={0.12} /></mesh>
-      {[-1, 1].map((wheel) => <mesh key={wheel} position={[wheel * 1.15, 0.12, 0.7]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.28, 0.09, 10, 24]} /><meshBasicMaterial color="#ff3adc" /></mesh>)}
-      <Text position={[0, 1.4, 0]} fontSize={0.2} color="#70efff" anchorX="center">AERO TAXI</Text>
-    </group>)}
   </group>
 }
 

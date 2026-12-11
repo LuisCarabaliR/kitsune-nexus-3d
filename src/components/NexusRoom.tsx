@@ -12,6 +12,8 @@ import { advanceJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelo
 import { isMissionReady, missionGateAtPosition, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
 import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
+import { NeonDistrict } from './NeonDistrict'
+import { taxiDestination } from './neonTaxi'
 
 type NexusRoomProps = {
   station: Station
@@ -48,7 +50,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
         event.preventDefault()
         if (!event.repeat) jumpQueued.current = true
       }
-      if (event.code === 'KeyE' && missionActive && !event.repeat) {
+      if (event.code === 'KeyE' && (missionActive || station.id === 'neon') && !event.repeat) {
         event.preventDefault()
         interactQueued.current = true
       }
@@ -64,7 +66,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
     }
-  }, [missionActive])
+  }, [missionActive, station.id])
 
   useFrame((_, delta) => {
     if (!explorer.current) return
@@ -94,9 +96,15 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     if (orbit) followExplorer(camera.position, orbit.target, cameraTarget.current.set(explorer.current.position.x, 0.35 + jump.current.height, explorer.current.position.z))
     if (interactQueued.current) {
       const position: [number, number, number] = [explorer.current.position.x, 0, explorer.current.position.z]
-      const relicId = relicAtPosition(position)
+      const taxi = station.id === 'neon' ? taxiDestination(position) : null
+      if (taxi) {
+        explorer.current.position.set(taxi[0], -0.7, taxi[2])
+        velocity.current = [0, 0, 0]
+        jump.current = { height: 0, velocity: 0 }
+      }
+      const relicId = !taxi && missionActive ? relicAtPosition(position) : null
       if (relicId !== null) onActivateRelic(relicId)
-      else if (missionReady) {
+      else if (!taxi && missionReady) {
         const selectedGate = missionGateAtPosition(position)
         if (selectedGate !== null) onMissionAnswer(selectedGate)
       }
@@ -271,7 +279,7 @@ export function NexusRoom({ station, onReturn, missionState, onMissionAnswer, on
     <group>
       <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={['#070512']} />
-      <fog attach="fog" args={['#070512', 28, 75]} />
+      <fog attach="fog" args={['#070512', station.id === 'neon' ? 60 : 28, station.id === 'neon' ? 120 : 75]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
       <ambientLight intensity={0.18} />
       <directionalLight position={[4, 7, 5]} intensity={2.35} color="#dcd5ff" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-far={30} />
@@ -279,7 +287,7 @@ export function NexusRoom({ station, onReturn, missionState, onMissionAnswer, on
       <pointLight position={[-4, 1, -3]} color={station.theme.secondary} intensity={12} distance={9} />
       <Sparkles count={320} scale={[35, 10, 35]} size={2.1} speed={0.35} color={station.theme.secondary} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.45, 0]} receiveShadow>
-        <circleGeometry args={[28, 144]} />
+        <circleGeometry args={[station.id === 'neon' ? 60 : 28, 144]} />
         <meshPhysicalMaterial color="#10092b" metalness={0.78} roughness={0.27} clearcoat={0.26} clearcoatRoughness={0.28} />
       </mesh>
       <ContactShadows position={[0, -1.4, 0]} opacity={0.48} scale={20} blur={2.2} far={8} color="#09020f" />
@@ -297,6 +305,7 @@ export function NexusRoom({ station, onReturn, missionState, onMissionAnswer, on
           <meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.5} metalness={0.7} roughness={0.17} />
         </mesh>
       </Float>
+      {station.id === 'neon' && <NeonDistrict />}
       <RoomArchitecture station={station} />
       <group position={[0, 1.015, 0]} scale={1.7}><StationLandscape station={station} /></group>
       <group position={[0, 0.5075, 0]} scale={1.35}><WorldScenery station={station} /></group>

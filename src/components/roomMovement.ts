@@ -49,10 +49,11 @@ export function moveExplorer(position: ExplorerPosition, direction: MovementVect
 }
 
 export function moveRoomExplorer(room: RoomId, position: ExplorerPosition, direction: MovementVector, distance: number): ExplorerPosition {
+  const limit = room === 'neon' ? 40 : 18
   const next: ExplorerPosition = [
-    Math.max(-18, Math.min(18, position[0] + direction[0] * distance)),
+    Math.max(-limit, Math.min(limit, position[0] + direction[0] * distance)),
     0,
-    Math.max(-17, Math.min(16, position[2] + direction[2] * distance)),
+    Math.max(room === 'neon' ? -40 : -17, Math.min(room === 'neon' ? 30 : 16, position[2] + direction[2] * distance)),
   ]
   const hitsStructure = roomObstacles[room].some(([x, z, radius]) => Math.hypot(next[0] - x, next[2] - z) < radius)
   return hitsStructure ? position : next
