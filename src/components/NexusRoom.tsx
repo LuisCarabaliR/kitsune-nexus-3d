@@ -2,7 +2,8 @@ import { ContactShadows, Float, Sparkles, Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
-import type { Group } from 'three'
+import { Vector3, type Group } from 'three'
+import { followExplorer } from './followExplorer'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Station } from '../data/stations'
 import { VrmLumi } from './NexusExplorer'
@@ -29,12 +30,15 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
   const interactQueued = useRef(false)
   const explorer = useRef<Group>(null)
   const returning = useRef(false)
+  const cameraTarget = useRef(new Vector3())
   const { camera, controls } = useThree()
 
   useEffect(() => {
     camera.position.set(0, 2.5, 9)
-    camera.lookAt(0, 0.35, 1)
-  }, [camera])
+    const orbit = controls as OrbitControlsImpl | null
+    orbit?.target.set(0, 0.35, 4.4)
+    camera.lookAt(0, 0.35, 4.4)
+  }, [camera, controls])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -73,10 +77,6 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     explorer.current.position.y = -0.7 + jump.current.height
     if (moving.current) {
       const next = moveRoomExplorer(station.id, [explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta)
-      const dx = next[0] - explorer.current.position.x
-      const dz = next[2] - explorer.current.position.z
-      const orbit = controls as OrbitControlsImpl | null
-      if (orbit) { orbit.target.x += dx; orbit.target.z += dz; camera.position.x += dx; camera.position.z += dz }
       explorer.current.position.x = next[0]
       explorer.current.position.z = next[2]
       if (!returning.current && Math.hypot(next[0], next[2] - 8) < 0.9) {
@@ -86,6 +86,8 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       }
       if (direction[0] || direction[2]) explorer.current.rotation.y = smoothTurn(explorer.current.rotation.y, Math.atan2(direction[0], direction[2]), delta)
     }
+    const orbit = controls as OrbitControlsImpl | null
+    if (orbit) followExplorer(camera.position, orbit.target, cameraTarget.current.set(explorer.current.position.x, 0.35 + jump.current.height, explorer.current.position.z))
     if (interactQueued.current) {
       const position: [number, number, number] = [explorer.current.position.x, 0, explorer.current.position.z]
       const relicId = relicAtPosition(position)

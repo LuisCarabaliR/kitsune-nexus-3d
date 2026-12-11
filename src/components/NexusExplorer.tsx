@@ -3,6 +3,8 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import { AnimationMixer, LoopOnce, LoopRepeat, type AnimationAction, type Group } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { Vector3 } from 'three'
+import { followExplorer } from './followExplorer'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm'
 import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation'
@@ -115,6 +117,7 @@ export function VrmLumi({ moving, running, jumpStage, celebrating = false }: { m
 export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], celebrating = false, initialPosition = [0, -0.7, 4.8] }: NexusExplorerProps) {
   const { camera, controls } = useThree()
   const explorer = useRef<Group>(null)
+  const cameraTarget = useRef(new Vector3())
   const moving = useRef(false)
   const runningMotion = useRef(false)
   const pressedKeys = useRef(new Set<string>())
@@ -176,21 +179,14 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
     moving.current = Math.hypot(x, z) > 0.15
     if (moving.current) {
       const next = moveExplorer([explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta)
-      const dx = next[0] - explorer.current.position.x
-      const dz = next[2] - explorer.current.position.z
-      const orbit = controls as OrbitControlsImpl | null
-      if (orbit) {
-        orbit.target.x += dx
-        orbit.target.z += dz
-        camera.position.x += dx
-        camera.position.z += dz
-      }
       explorer.current.position.x = next[0]
       explorer.current.position.z = next[2]
       if (running) onAbility?.('run', next)
       if (direction[0] || direction[2]) explorer.current.rotation.y = smoothTurn(explorer.current.rotation.y, Math.atan2(direction[0], direction[2]), delta)
       onMove?.(next)
     }
+    const orbit = controls as OrbitControlsImpl | null
+    if (orbit) followExplorer(camera.position, orbit.target, cameraTarget.current.set(explorer.current.position.x, 0.35 + jump.current.height, explorer.current.position.z))
   })
 
   return (

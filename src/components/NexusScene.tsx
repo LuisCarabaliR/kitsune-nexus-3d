@@ -160,7 +160,7 @@ export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], ac
           enablePan={false}
           enableDamping
           dampingFactor={0.08}
-          target={mode === 'room' ? [0, 0.35, 1] : initialPlazaCamera.target}
+          target={mode === 'room' ? [0, 0.35, 4.4] : mode === 'final' ? [0, 0.35, 9] : initialPlazaCamera.target}
           minDistance={mode === 'nexus' ? 16 : roomCameraOrbit.minDistance}
           maxDistance={mode === 'nexus' ? 48 : roomCameraOrbit.maxDistance}
           minPolarAngle={mode === 'nexus' ? 0 : roomCameraOrbit.minPolarAngle}

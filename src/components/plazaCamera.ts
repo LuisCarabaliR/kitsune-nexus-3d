@@ -7,6 +7,6 @@ export function plazaCameraPose(explorerPosition: [number, number, number]): Pla
   const [x, , z] = explorerPosition
   return {
     position: [x, 9.5, z + 19.5],
-    target: [x, 0.25, z - 4.5],
+    target: [x, 0.35, z],
   }
 }
