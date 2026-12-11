@@ -5,7 +5,7 @@ import { AnimationMixer, LoopOnce, LoopRepeat, type AnimationAction, type Group 
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { Vector3 } from 'three'
 import { followExplorer } from './followExplorer'
-import { movementRelativeToCamera } from './cameraMovement'
+import { useFollowTurn } from './useFollowTurn'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm'
 import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation'
@@ -117,6 +117,7 @@ export function VrmLumi({ moving, running, jumpStage, celebrating = false }: { m
 
 export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], celebrating = false, initialPosition = [0, -0.7, 4.8] }: NexusExplorerProps) {
   const { camera, controls } = useThree()
+  const steer = useFollowTurn(controls as OrbitControlsImpl | null)
   const explorer = useRef<Group>(null)
   const cameraTarget = useRef(new Vector3())
   const moving = useRef(false)
@@ -174,7 +175,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
     explorer.current.position.y = -0.7 + jump.current.height
     const input = movementFromKeys(pressedKeys.current)
     const orbitTarget = (controls as OrbitControlsImpl | null)?.target
-    const direction = movementRelativeToCamera(input, camera.position.x - (orbitTarget?.x ?? explorer.current.position.x), camera.position.z - (orbitTarget?.z ?? explorer.current.position.z))
+    const direction = steer(input, camera, orbitTarget?.x ?? explorer.current.position.x, orbitTarget?.z ?? explorer.current.position.z, explorer.current.rotation.y, delta)
     const running = abilities.includes('neon') && (pressedKeys.current.has('ShiftLeft') || pressedKeys.current.has('ShiftRight')) && Boolean(direction[0] || direction[2])
     runningMotion.current = running
     velocity.current = smoothVelocity(velocity.current, direction, delta, running ? 5.4 : 2.7)

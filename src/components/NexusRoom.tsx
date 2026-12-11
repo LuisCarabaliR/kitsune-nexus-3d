@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Vector3, type Group } from 'three'
 import { followExplorer } from './followExplorer'
-import { movementRelativeToCamera } from './cameraMovement'
+import { useFollowTurn } from './useFollowTurn'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Station } from '../data/stations'
 import { VrmLumi } from './NexusExplorer'
@@ -33,6 +33,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
   const returning = useRef(false)
   const cameraTarget = useRef(new Vector3())
   const { camera, controls } = useThree()
+  const steer = useFollowTurn(controls as OrbitControlsImpl | null)
 
   useEffect(() => {
     camera.position.set(0, 2.5, 9)
@@ -69,7 +70,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     if (!explorer.current) return
     const input = movementFromKeys(pressedKeys.current)
     const orbitTarget = (controls as OrbitControlsImpl | null)?.target
-    const direction = movementRelativeToCamera(input, camera.position.x - (orbitTarget?.x ?? explorer.current.position.x), camera.position.z - (orbitTarget?.z ?? explorer.current.position.z))
+    const direction = steer(input, camera, orbitTarget?.x ?? explorer.current.position.x, orbitTarget?.z ?? explorer.current.position.z, explorer.current.rotation.y, delta)
     velocity.current = smoothVelocity(velocity.current, direction, delta, 2.85)
     const [x, , z] = velocity.current
     moving.current = Math.hypot(x, z) > 0.15
