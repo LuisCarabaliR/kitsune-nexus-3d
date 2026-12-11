@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, useState } from 'react'
 import type { Group } from 'three'
 import type { Station } from '../data/stations'
+import { PortalShader } from './PortalShader'
 
 type NexusPortalProps = {
   station: Station
@@ -50,9 +51,9 @@ export function NexusPortal({ station, unlocked, onSelect }: NexusPortalProps) {
           roughness={0.18}
         />
       </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0, -0.03]}>
         <circleGeometry args={[0.9, 64]} />
-        <meshBasicMaterial color={unlocked ? station.theme.secondary : '#151322'} transparent opacity={unlocked ? hovered ? 0.62 : 0.32 : 0.24} />
+        <PortalShader primary={unlocked ? station.theme.primary : '#252039'} secondary={unlocked ? station.theme.secondary : '#403950'} opacity={unlocked ? hovered ? 0.9 : 0.75 : 0.3} />
       </mesh>
       <group ref={vortex} rotation={[0, 0, 0]}>
         {[0, Math.PI / 2].map((rotation) => <mesh key={`orbit-${rotation}`} rotation={[Math.PI / 2, rotation, 0]}>
