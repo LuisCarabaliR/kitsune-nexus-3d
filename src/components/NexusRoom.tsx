@@ -108,7 +108,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     }
   })
 
-  return <group ref={explorer} position={[0, -0.7, 4.4]}>
+  return <group ref={explorer} position={[0, -0.7, 4.4]} rotation={[0, Math.PI, 0]}>
     <group position={[0, 0.55, 0]}>
       <VrmLumi moving={moving} jumpStage={jumpStage} celebrating={celebrating} />
       <mesh position={[0, -1.48, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.58, 0.67, 40]} /><meshBasicMaterial color="#b486ff" transparent opacity={0.78} /></mesh>

@@ -194,7 +194,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
   })
 
   return (
-    <group ref={explorer} position={initialPosition} scale={1.08}>
+    <group ref={explorer} position={initialPosition} rotation={[0, Math.PI, 0]} scale={1.08}>
       <group position={[0, 0.55, 0]}>
         <group ref={pulse} visible={false} position={[0, 0.7, 0.6]}><mesh><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#66ffd8" /></mesh><pointLight color="#66ffd8" intensity={6} distance={3} /></group>
         <VrmLumi moving={moving} running={runningMotion} jumpStage={jumpStage} celebrating={celebrating} />
