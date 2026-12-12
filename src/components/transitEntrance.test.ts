@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest'
+import { nextWorld, transitEntrances, transitEntranceAt, missionEntranceAt } from './missionEntrance'
+
+describe('portales entre nexos', () => {
+  it('conecta Ciudad Neón, Santuario y Hangar en orden circular', () => {
+    expect(nextWorld('neon')).toBe('wind')
+    expect(nextWorld('wind')).toBe('mecha')
+    expect(nextWorld('mecha')).toBe('neon')
+  })
+  it('reserva la misión al acceso central y usa las paradas para viajar', () => {
+    for (const world of ['neon', 'wind', 'mecha'] as const) {
+      expect(missionEntranceAt(world, [-3.5, 0, 6])).toBe(true)
+      expect(transitEntrances(world).length).toBeGreaterThan(0)
+      for (const entrance of transitEntrances(world)) {
+        expect(transitEntranceAt(world, entrance)).toBe(true)
+        expect(missionEntranceAt(world, entrance)).toBe(false)
+      }
+    }
+  })
+})

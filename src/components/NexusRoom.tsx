@@ -14,18 +14,20 @@ import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
 import { NeonDistrict, TaxiStations } from './NeonDistrict'
 import { taxiDestination, taxiRidePosition } from './neonTaxi'
-import { missionEntranceAt, missionEntrances } from './missionEntrance'
+import { missionEntranceAt, missionEntrances, nextWorld, transitEntranceAt, transitEntrances } from './missionEntrance'
+import { getStation } from '../data/stations'
 
 type NexusRoomProps = {
   station: Station
   onReturn: () => void
   onStartMission: () => void
+  onTravel: (id: Station['id']) => void
   missionState?: RoomMissionState
   onMissionAnswer: (option: number) => void
   onActivateRelic: (relicId: number) => void
 }
 
-function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean }) {
+function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean }) {
   const pressedKeys = useRef(new Set<string>())
   const moving = useRef(false)
   const jumpQueued = useRef(false)
@@ -76,8 +78,8 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     if (!explorer.current) return
     if (ride.current) {
       const flight = ride.current
-      flight.elapsed = Math.min(6, flight.elapsed + delta)
-      const [x, y, z] = taxiRidePosition(flight.from, flight.to, flight.elapsed / 6)
+      flight.elapsed = Math.min(2.5, flight.elapsed + delta)
+      const [x, y, z] = taxiRidePosition(flight.from, flight.to, flight.elapsed / 2.5)
       explorer.current.position.set(x, -0.7 + y, z)
       moving.current = false
       jumpStage.current = 0
@@ -85,7 +87,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       interactQueued.current = false
       const orbit = controls as OrbitControlsImpl | null
       if (orbit) followExplorer(camera.position, orbit.target, cameraTarget.current.set(x, 0.35 + y, z))
-      if (flight.elapsed >= 6) {
+      if (flight.elapsed >= 2.5) {
         ride.current = null
         if (rideVehicle.current) rideVehicle.current.visible = false
         pressedKeys.current.clear()
@@ -107,6 +109,10 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       const next = moveRoomExplorer(station.id, [explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta)
       explorer.current.position.x = next[0]
       explorer.current.position.z = next[2]
+      if (transitEntranceAt(station.id, next)) {
+        onTravel(nextWorld(station.id))
+        return
+      }
       if (missionEntranceAt(station.id, next)) {
         explorer.current.position.set(0, -0.7, 4.4)
         velocity.current = [0, 0, 0]
@@ -307,13 +313,13 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
   </group>
 }
 
-export function NexusRoom({ station, onReturn, onStartMission, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
+export function NexusRoom({ station, onReturn, onStartMission, onTravel, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
   const missionActive = missionState?.phase === 'active'
   const missionReady = missionState ? isMissionReady(missionState) : false
   const inVoid = missionState?.phase === 'void'
   return (
     <group>
-      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onStartMission={onStartMission} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
+      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onStartMission={onStartMission} onTravel={onTravel} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={['#070512']} />
       <fog attach="fog" args={['#070512', station.id === 'neon' ? 60 : 28, station.id === 'neon' ? 120 : 75]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
@@ -346,6 +352,13 @@ export function NexusRoom({ station, onReturn, onStartMission, missionState, onM
         <pointLight color={station.theme.secondary} intensity={8} distance={5} />
         <Text position={[0, 1.5, 0]} maxWidth={4} textAlign="center" fontSize={0.2} color="#ffffff" anchorX="center">PRUEBA DEL NÚCLEO</Text>
         <Text position={[0, 1.2, 0]} fontSize={0.14} color="#ffffff" anchorX="center">ATRAVIESA PARA ENTRAR</Text>
+      </group>)}
+      {transitEntrances(station.id).map(([x, , z], index) => <group key={`transit-entrance-${index}`} position={[x, 0.1, z]} onClick={(event) => { event.stopPropagation(); onTravel(nextWorld(station.id)) }}>
+        <mesh><torusGeometry args={[1, 0.13, 16, 64]} /><meshStandardMaterial color="#5adfff" emissive="#477dff" emissiveIntensity={2} /></mesh>
+        <mesh><circleGeometry args={[0.86, 48]} /><meshBasicMaterial color="#5995ff" transparent opacity={0.42} side={2} /></mesh>
+        <pointLight color="#62d9ff" intensity={8} distance={5} />
+        <Text position={[0, 1.5, 0]} maxWidth={5} textAlign="center" fontSize={0.19} color="#ffffff" anchorX="center">{`VIAJAR A ${getStation(nextWorld(station.id))?.name.toUpperCase()}`}</Text>
+        <Text position={[0, 1.2, 0]} fontSize={0.14} color="#ffffff" anchorX="center">ATRAVIESA PARA VIAJAR</Text>
       </group>)}
       <TaxiStations world={station.id} />
       {station.id === 'neon' && <NeonDistrict />}
