@@ -6,12 +6,12 @@ export const taxiStops: { name: string; position: ExplorerPosition; arrival: Exp
 ]
 const otherStops: Record<'wind' | 'mecha', typeof taxiStops> = {
   wind: [
-    { name: 'ESTACIÓN DEL SANTUARIO', position: [12, 0, 7], arrival: [12, 0, 10] },
-    { name: 'MIRADOR DEL VIENTO', position: [-12, 0, -11], arrival: [-12, 0, -8] },
+    { name: 'ESTACIÓN DEL SANTUARIO', position: [14, 0, 8], arrival: [14, 0, 11] },
+    { name: 'MIRADOR DEL VIENTO', position: [-27, 0, -25], arrival: [-27, 0, -22] },
   ],
   mecha: [
-    { name: 'ESTACIÓN DEL HANGAR', position: [12, 0, 7], arrival: [12, 0, 10] },
-    { name: 'PLATAFORMA MECHA', position: [-12, 0, -11], arrival: [-12, 0, -8] },
+    { name: 'ESTACIÓN DEL HANGAR', position: [14, 0, 8], arrival: [14, 0, 11] },
+    { name: 'PLATAFORMA MECHA', position: [-27, 0, -25], arrival: [-27, 0, -22] },
   ],
 }
 export function taxiStopsForWorld(world: RoomId): typeof taxiStops {

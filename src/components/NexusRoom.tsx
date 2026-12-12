@@ -44,7 +44,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
   const steer = useFollowTurn(controls as OrbitControlsImpl | null)
 
   useEffect(() => {
-    camera.position.set(0, 2.5, 9)
+    camera.position.set(0, 4.5, 14)
     const orbit = controls as OrbitControlsImpl | null
     orbit?.target.set(0, 0.35, 4.4)
     camera.lookAt(0, 0.35, 4.4)
@@ -247,7 +247,7 @@ function RoomArchitecture({ station }: Pick<NexusRoomProps, 'station'>) {
         const angle = (index / 6) * Math.PI * 2 + Math.PI / 6
         return (
           <Float key={index} speed={1.1 + index * 0.05} rotationIntensity={0.18} floatIntensity={0.32}>
-            <mesh position={[Math.cos(angle) * 10.1, 0.3 + (index % 2) * 0.55, Math.sin(angle) * 10.1]} rotation={[0, -angle, 0]}>
+            <mesh position={[Math.cos(angle) * (station.id === 'neon' ? 10.1 : 21), 0.3 + (index % 2) * 0.55, Math.sin(angle) * (station.id === 'neon' ? 10.1 : 21)]} rotation={[0, -angle, 0]}>
               <boxGeometry args={[0.38, 2.15 + (index % 2) * 0.55, 0.38]} />
               <meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.6} metalness={0.85} roughness={0.2} />
             </mesh>
@@ -282,12 +282,12 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
   }
   if (station.id === 'wind') {
     return <group>
-      {[[-4.8, 1.8, -1], [4.8, 2.5, -1], [-3.5, 3.8, 2], [3.4, 4.4, 1.6]].map(([x, y, z], index) => <Float key={index} speed={0.8 + index * 0.12} floatIntensity={0.75} rotationIntensity={0.15}>
+      {[[-10, 2.8, -7], [10, 3.5, -7], [-8, 4.8, 5], [8, 5.4, 5]].map(([x, y, z], index) => <Float key={index} speed={0.8 + index * 0.12} floatIntensity={0.75} rotationIntensity={0.15}>
         <mesh position={[x, y, z]}><dodecahedronGeometry args={[0.75 + index * 0.1, 0]} /><meshStandardMaterial color="#8c5cff" emissive="#66ffd8" emissiveIntensity={1.35} metalness={0.68} roughness={0.22} /></mesh>
       </Float>)}
-      {[0, 1, 2].map((index) => <mesh key={index} position={[0, 0.5 + index * 0.7, -2.4]} rotation={[Math.PI / 2.8, index, 0]}><torusGeometry args={[2.25 + index * 0.5, 0.055, 12, 72]} /><meshBasicMaterial color="#66ffd8" transparent opacity={0.68} /></mesh>)}
+      {[0, 1, 2].map((index) => <mesh key={index} position={[0, 3 + index * 0.7, -10]} rotation={[Math.PI / 2.8, index, 0]}><torusGeometry args={[2.25 + index * 0.5, 0.055, 12, 72]} /><meshBasicMaterial color="#66ffd8" transparent opacity={0.68} /></mesh>)}
       {[-1, 1].map((side) => <Float key={`isle-${side}`} speed={0.7} floatIntensity={0.36} rotationIntensity={0.08}>
-        <group position={[side * 5.2, 0.2, 1.7]}>
+        <group position={[side * 10, 0.2, 4]}>
           <mesh rotation={[0, Math.PI / 4, 0]}><cylinderGeometry args={[1.45, 0.75, 0.45, 6]} /><meshStandardMaterial color="#233a61" emissive="#384a83" emissiveIntensity={0.38} metalness={0.7} roughness={0.3} /></mesh>
           <mesh position={[0, 0.65, 0]}><coneGeometry args={[0.32, 1.5, 5]} /><meshStandardMaterial color="#9d8cff" emissive="#66ffd8" emissiveIntensity={0.85} /></mesh>
           <mesh position={[0, 1.55, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.8, 0.04, 10, 48]} /><meshBasicMaterial color="#a9ffe9" /></mesh>
@@ -296,18 +296,18 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
     </group>
   }
   return <group>
-    {[-1, 1].map((side) => <group key={side} position={[side * 4.9, -0.2, -1.5]} rotation={[0, 0, side * 0.18]}>
+    {[-1, 1].map((side) => <group key={side} position={[side * 10, -0.2, -5]} rotation={[0, 0, side * 0.18]}>
       <mesh><boxGeometry args={[1.15, 4.5, 1.15]} /><meshStandardMaterial color="#432a32" emissive="#ff8a3d" emissiveIntensity={0.85} metalness={0.95} roughness={0.24} /></mesh>
       <mesh position={[0, 2.45, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.28, 0.28, 3.4, 12]} /><meshStandardMaterial color="#ffe066" emissive="#ffe066" emissiveIntensity={1.25} metalness={0.9} roughness={0.18} /></mesh>
     </group>)}
-    <mesh position={[0, -0.8, -3.5]}><boxGeometry args={[5.6, 0.8, 1.2]} /><meshStandardMaterial color="#242438" metalness={0.95} roughness={0.23} /></mesh>
-    {[0, 1, 2, 3].map((index) => <mesh key={index} position={[-2.4 + index * 1.6, -0.22, -2.85]}><boxGeometry args={[0.95, 0.48, 0.14]} /><meshStandardMaterial color="#ff8a3d" emissive="#ff8a3d" emissiveIntensity={1.4} /></mesh>)}
-    {[-1, 1].map((side) => <group key={`drone-${side}`} position={[side * 3.3, 2.3, 2.1]} rotation={[0, side * 0.5, 0]}>
+    <mesh position={[0, -0.8, -10]}><boxGeometry args={[5.6, 0.8, 1.2]} /><meshStandardMaterial color="#242438" metalness={0.95} roughness={0.23} /></mesh>
+    {[0, 1, 2, 3].map((index) => <mesh key={index} position={[-2.4 + index * 1.6, -0.22, -9.35]}><boxGeometry args={[0.95, 0.48, 0.14]} /><meshStandardMaterial color="#ff8a3d" emissive="#ff8a3d" emissiveIntensity={1.4} /></mesh>)}
+    {[-1, 1].map((side) => <group key={`drone-${side}`} position={[side * 8, 3.2, -5]} rotation={[0, side * 0.5, 0]}>
       <mesh><sphereGeometry args={[0.52, 18, 14]} /><meshStandardMaterial color="#344158" emissive="#ff8a3d" emissiveIntensity={0.52} metalness={0.96} roughness={0.18} /></mesh>
       <mesh position={[0, 0, 0.48]}><circleGeometry args={[0.16, 20]} /><meshBasicMaterial color="#ffe066" /></mesh>
       <mesh position={[0, 0.72, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.58, 0.045, 8, 36]} /><meshBasicMaterial color="#ffb15a" /></mesh>
     </group>)}
-    <group position={[0, 1.35, -4.1]}>
+    <group position={[0, 1.35, -12]}>
       <mesh><boxGeometry args={[3.2, 1.25, 0.18]} /><meshStandardMaterial color="#172033" emissive="#202c43" emissiveIntensity={0.5} metalness={0.94} /></mesh>
       <Text position={[0, 0.22, 0.11]} fontSize={0.22} color="#ffe066" anchorX="center">HANGAR // MATERIAL LAB</Text>
       <Text position={[0, -0.22, 0.11]} fontSize={0.12} color="#ff9a4d" anchorX="center">METALNESS · ROUGHNESS · ESCALA</Text>
@@ -324,15 +324,15 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
     <group>
       <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={['#070512']} />
-      <fog attach="fog" args={['#070512', station.id === 'neon' ? 60 : 28, station.id === 'neon' ? 120 : 75]} />
+      <fog attach="fog" args={['#070512', 60, 120]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
       <ambientLight intensity={0.18} />
       <directionalLight position={[4, 7, 5]} intensity={2.35} color="#dcd5ff" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-far={30} />
       <pointLight position={[0, 2, 0]} color={station.theme.primary} intensity={20} distance={14} />
       <pointLight position={[-4, 1, -3]} color={station.theme.secondary} intensity={12} distance={9} />
-      <Sparkles count={320} scale={[35, 10, 35]} size={2.1} speed={0.35} color={station.theme.secondary} />
+      <Sparkles count={320} scale={[70, 10, 70]} size={2.1} speed={0.35} color={station.theme.secondary} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.45, 0]} receiveShadow>
-        <circleGeometry args={[station.id === 'neon' ? 60 : 28, 144]} />
+        <circleGeometry args={[60, 144]} />
         <meshPhysicalMaterial color="#10092b" metalness={0.78} roughness={0.27} clearcoat={0.26} clearcoatRoughness={0.28} />
       </mesh>
       {[6.1, 8.7, 10.8].map((radius, index) => <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.38 + index * 0.01, 0]}>
@@ -363,6 +363,15 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
         <Text position={[0, 1.5, 0]} maxWidth={5} textAlign="center" fontSize={0.19} color="#ffffff" anchorX="center">{`VIAJAR A ${getStation(nextWorld(station.id))?.name.toUpperCase()}`}</Text>
         <Text position={[0, 1.2, 0]} fontSize={0.14} color="#ffffff" anchorX="center">ATRAVIESA PARA VIAJAR</Text>
       </group>)}
+      {station.id !== 'neon' && <group position={[-27, -1.32, -30]}>
+        <mesh><cylinderGeometry args={[7, 7.4, 0.18, 64]} /><meshStandardMaterial color={station.id === 'wind' ? '#1b3448' : '#28303a'} metalness={0.65} roughness={0.38} /></mesh>
+        <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[6.4, 6.48, 64]} /><meshBasicMaterial color={station.theme.secondary} /></mesh>
+        {[-1, 1].map((side) => <group key={side} position={[side * 5.5, 0, -4]}>
+          <mesh position={[0, 2.2, 0]}><cylinderGeometry args={[0.22, 0.4, 4.4, 16]} /><meshStandardMaterial color={station.id === 'wind' ? '#9baec2' : '#606b78'} metalness={0.75} roughness={0.3} /></mesh>
+          <mesh position={[0, 4.5, 0]}><sphereGeometry args={[0.32, 16, 12]} /><meshStandardMaterial color={station.theme.secondary} emissive={station.theme.primary} emissiveIntensity={2} /></mesh>
+        </group>)}
+        <Text position={[0, 4.8, -5]} maxWidth={12} textAlign="center" fontSize={0.6} color="#f1ffff" anchorX="center">{station.id === 'wind' ? 'MIRADOR DEL VIENTO' : 'PLATAFORMA MECHA'}</Text>
+      </group>}
       <TaxiStations world={station.id} />
       {station.id === 'neon' && <NeonDistrict />}
       <RoomArchitecture station={station} />

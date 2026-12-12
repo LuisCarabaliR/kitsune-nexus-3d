@@ -21,14 +21,14 @@ function City() {
 
 function Sanctuary() {
   return <group>
-    <mesh position={[0, 5.8, -16]}><sphereGeometry args={[3.2, 32, 24]} /><meshBasicMaterial color="#bdcbff" /></mesh>
-    {[-1, 1].map((side) => <group key={side} position={[side * 9.5, -1.1, -8]}>
+    <mesh position={[0, 10, -28]}><sphereGeometry args={[3.2, 32, 24]} /><meshBasicMaterial color="#bdcbff" /></mesh>
+    {[-1, 1].map((side) => <group key={side} position={[side * 17, -1.1, -18]}>
       <mesh position={[0, 1.8, 0]}><cylinderGeometry args={[0.34, 0.45, 3.6, 12]} /><meshStandardMaterial color="#bdc6d0" roughness={0.8} /></mesh>
       <mesh position={[0, 3.75, 0]}><boxGeometry args={[1.15, 0.38, 1.15]} /><meshStandardMaterial color="#b2bfd3" roughness={0.7} /></mesh>
       <mesh position={[0, 4.1, 0]}><coneGeometry args={[0.72, 0.6, 4]} /><meshStandardMaterial color="#8f86b8" metalness={0.35} roughness={0.5} /></mesh>
       <Float speed={0.8} floatIntensity={0.4}><mesh position={[0, 5, 0]}><octahedronGeometry args={[0.42, 0]} /><meshStandardMaterial color="#85ffe3" emissive="#4dffcd" emissiveIntensity={1.5} /></mesh></Float>
     </group>)}
-    {[-1, 1].map((side) => <Suspense key={side} fallback={null}><Lantern position={[side * 10, 0.2, 5]} /></Suspense>)}
+    {[-1, 1].map((side) => <Suspense key={side} fallback={null}><Lantern position={[side * 18, 0.2, 9]} /></Suspense>)}
   </group>
 }
 
@@ -48,7 +48,7 @@ function Lantern({ position }: { position: [number, number, number] }) {
 
 function Hangar() {
   return <group>
-    {[-1, 1].map((side) => <group key={side} position={[side * 10, -1.3, -5]}>
+    {[-1, 1].map((side) => <group key={side} position={[side * 19, -1.3, -16]}>
       <mesh position={[0, 3.3, 0]}><boxGeometry args={[0.55, 6.6, 0.7]} /><meshStandardMaterial color="#45505b" metalness={0.9} roughness={0.38} /></mesh>
       <mesh position={[0, 6.6, 0]}><boxGeometry args={[1.1, 0.32, 1.2]} /><meshStandardMaterial color="#ffad45" emissive="#d65c0c" emissiveIntensity={1.2} /></mesh>
       <mesh position={[0, 0.55, 4]}><boxGeometry args={[2.3, 1.1, 1.6]} /><meshStandardMaterial color="#58626b" metalness={0.8} roughness={0.5} /></mesh>
@@ -60,7 +60,7 @@ function Hangar() {
 
 function HelmetExhibit() {
   const model = useGLTF(`${import.meta.env.BASE_URL}assets/scifi-helmet/SciFiHelmet.gltf`)
-  return <group position={[0, 1.2, -11]}>
+  return <group position={[0, 1.2, -22]}>
     <mesh position={[0, -1.7, 0]}><cylinderGeometry args={[2.5, 2.8, 0.3, 48]} /><meshStandardMaterial color="#303c4a" metalness={0.85} roughness={0.35} /></mesh>
     <primitive object={model.scene} scale={1.15} />
     <pointLight position={[1, 2, 3]} intensity={20} distance={9} color="#ffc677" />

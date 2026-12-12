@@ -9,8 +9,8 @@ describe('Ciudad Neón y su aerotaxi', () => {
     expect(taxiDestination(taxiStops[2].position)).toEqual(taxiStops[0].arrival)
     expect(taxiDestination([0, 0, 0])).toBeNull()
   })
-  it('allows walking to the new districts while other worlds retain their bounds', () => {
+  it('allows walking to the new districts and lets the sanctuary expand', () => {
     expect(moveRoomExplorer('neon', [20, 0, -25], [1, 0, 0], 2)).toEqual([22, 0, -25])
-    expect(moveRoomExplorer('wind', [18, 0, 0], [1, 0, 0], 2)).toEqual([18, 0, 0])
+    expect(moveRoomExplorer('wind', [18, 0, 0], [1, 0, 0], 2)).toEqual([20, 0, 0])
   })
 })

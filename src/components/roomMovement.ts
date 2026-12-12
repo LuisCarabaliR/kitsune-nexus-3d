@@ -8,8 +8,8 @@ const plazaPylons: ReadonlyArray<readonly [number, number]> = [[-23, 7], [23, 7]
 const plazaLimit = 30
 const roomObstacles: Record<RoomId, ReadonlyArray<readonly [number, number, number]>> = {
   neon: [[0, 0, 1.55], [-9.18, -2.38, 2.1], [9.18, -2.38, 2.1]],
-  wind: [[0, 0, 1.55], [-8.84, 2.89, 2.2], [8.84, 2.89, 2.2]],
-  mecha: [[0, 0, 1.55], [-8.33, -2.55, 2], [8.33, -2.55, 2]],
+  wind: [[0, 0, 1.55], [-17, 6.8, 2.2], [17, 6.8, 2.2]],
+  mecha: [[0, 0, 1.55], [-17, -8.5, 2], [17, -8.5, 2]],
 }
 
 export function movementFromKeys(keys: Set<string>): MovementVector {
@@ -49,11 +49,11 @@ export function moveExplorer(position: ExplorerPosition, direction: MovementVect
 }
 
 export function moveRoomExplorer(room: RoomId, position: ExplorerPosition, direction: MovementVector, distance: number): ExplorerPosition {
-  const limit = room === 'neon' ? 40 : 18
+  const limit = 40
   const next: ExplorerPosition = [
     Math.max(-limit, Math.min(limit, position[0] + direction[0] * distance)),
     0,
-    Math.max(room === 'neon' ? -40 : -17, Math.min(room === 'neon' ? 30 : 16, position[2] + direction[2] * distance)),
+    Math.max(-40, Math.min(30, position[2] + direction[2] * distance)),
   ]
   const hitsStructure = roomObstacles[room].some(([x, z, radius]) => Math.hypot(next[0] - x, next[2] - z) < radius)
   return hitsStructure ? position : next
