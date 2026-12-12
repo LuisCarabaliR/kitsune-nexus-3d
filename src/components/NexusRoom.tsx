@@ -16,6 +16,7 @@ import { NeonDistrict, TaxiStations } from './NeonDistrict'
 import { taxiDestination, taxiRidePosition, taxiStopsForWorld } from './neonTaxi'
 import { missionEntranceAt, missionEntrances, nextWorld, transitEntranceAt, transitEntrances } from './missionEntrance'
 import { getStation } from '../data/stations'
+import { shouldStartCoreMission, returnPortalPosition } from './roomCore'
 
 type NexusRoomProps = {
   station: Station
@@ -27,7 +28,7 @@ type NexusRoomProps = {
   onActivateRelic: (relicId: number) => void
 }
 
-function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void }) {
+function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival, missionPhase }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void, missionPhase: RoomMissionState['phase'] }) {
   const pressedKeys = useRef(new Set<string>())
   const moving = useRef(false)
   const jumpQueued = useRef(false)
@@ -115,13 +116,16 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
         onTravel(nextWorld(station.id))
         return
       }
-      if (missionEntranceAt(station.id, next)) {
+      if (shouldStartCoreMission(station.id, next, missionPhase)) {
+        onStartMission()
+      }
+      if (station.id === 'neon' && missionEntranceAt(station.id, next)) {
         explorer.current.position.set(0, -0.7, 4.4)
         velocity.current = [0, 0, 0]
         onStartMission()
         return
       }
-      if (!returning.current && Math.hypot(next[0], next[2] - 8) < 0.9) {
+      if (!returning.current && Math.hypot(next[0], next[2] - returnPortalPosition(station.id)[2]) < 0.9) {
         returning.current = true
         onReturn()
         return
@@ -322,7 +326,7 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
   const inVoid = missionState?.phase === 'void'
   return (
     <group>
-      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
+      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} missionPhase={missionState?.phase ?? 'idle'} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={['#070512']} />
       <fog attach="fog" args={['#070512', 60, 120]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
@@ -340,16 +344,17 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
         <meshBasicMaterial color={station.theme.secondary} transparent opacity={0.18 + index * 0.08} />
       </mesh>)}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.36, 0]}>
-        <torusGeometry args={[3.1, 0.09, 16, 96]} />
+        <torusGeometry args={[station.id === 'neon' ? 3.1 : 5, 0.09, 16, 96]} />
         <meshStandardMaterial color={station.theme.secondary} emissive={station.theme.secondary} emissiveIntensity={2.4} metalness={0.95} roughness={0.16} />
       </mesh>
       <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.45}>
-        <mesh position={[0, 0.3, 0]} castShadow>
+        <mesh position={[0, 0.3, 0]} castShadow onClick={(event) => { if (station.id !== 'neon' && missionState?.phase === 'idle') { event.stopPropagation(); onStartMission() } }}>
           <icosahedronGeometry args={[1.25, 2]} />
           <meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.5} metalness={0.7} roughness={0.17} />
         </mesh>
       </Float>
-      {missionEntrances(station.id).map(([x, , z], index) => <group key={`mission-entrance-${index}`} position={[x, 0.1, z]}>
+      {station.id !== 'neon' && (!missionState || missionState.phase === 'idle') && <Text position={[0, 2.25, 0]} maxWidth={7} textAlign="center" fontSize={0.21} color="#ffffff" anchorX="center">ACÉRCATE AL NÚCLEO PARA INICIAR LA PRUEBA</Text>}
+      {station.id === 'neon' && missionEntrances(station.id).map(([x, , z], index) => <group key={`mission-entrance-${index}`} position={[x, 0.1, z]}>
         <mesh><torusGeometry args={[1, 0.13, 16, 64]} /><meshStandardMaterial color={station.theme.secondary} emissive={station.theme.primary} emissiveIntensity={2} /></mesh>
         <mesh><circleGeometry args={[0.86, 48]} /><meshBasicMaterial color={station.theme.secondary} transparent opacity={0.42} side={2} /></mesh>
         <pointLight color={station.theme.secondary} intensity={8} distance={5} />
@@ -387,7 +392,7 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
       {missionActive && !missionReady && <Text position={[0, 1.78, 1.7]} fontSize={0.2} color={station.theme.secondary} anchorX="center">ACTIVA LOS 3 FRAGMENTOS DE RESONANCIA PARA MATERIALIZAR LAS COMPUERTAS</Text>}
       {missionState?.phase === 'success' && missionState.reward && <RewardPulse name={missionState.reward.name} icon={missionState.reward.icon} />}
       {inVoid && <VoidRift />}
-      <group position={[0, -0.1, 8]} onClick={(event) => { event.stopPropagation(); onReturn() }}>
+      <group position={[0, -0.1, returnPortalPosition(station.id)[2]]} onClick={(event) => { event.stopPropagation(); onReturn() }}>
         <mesh>
           <torusGeometry args={[0.9, 0.13, 16, 72]} />
           <meshStandardMaterial color="#8defff" emissive="#3d8cff" emissiveIntensity={2.8} metalness={0.9} roughness={0.12} />
