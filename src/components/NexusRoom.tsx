@@ -1,4 +1,4 @@
-import { ContactShadows, Float, Sparkles, Text } from '@react-three/drei'
+import { Float, Sparkles, Text } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
@@ -326,7 +326,6 @@ export function NexusRoom({ station, onReturn, onStartMission, missionState, onM
         <circleGeometry args={[station.id === 'neon' ? 60 : 28, 144]} />
         <meshPhysicalMaterial color="#10092b" metalness={0.78} roughness={0.27} clearcoat={0.26} clearcoatRoughness={0.28} />
       </mesh>
-      <ContactShadows position={[0, -1.4, 0]} opacity={0.48} scale={20} blur={2.2} far={8} color="#09020f" />
       {[6.1, 8.7, 10.8].map((radius, index) => <mesh key={radius} rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.38 + index * 0.01, 0]}>
         <torusGeometry args={[radius, 0.025, 10, 112]} />
         <meshBasicMaterial color={station.theme.secondary} transparent opacity={0.18 + index * 0.08} />

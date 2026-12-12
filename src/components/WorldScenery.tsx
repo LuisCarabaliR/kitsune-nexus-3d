@@ -1,5 +1,5 @@
 import { Float, Text, useGLTF } from '@react-three/drei'
-import { Suspense, useMemo } from 'react'
+import { memo, Suspense, useMemo } from 'react'
 import { Box3, Vector3 } from 'three'
 import type { Station } from '../data/stations'
 
@@ -11,7 +11,9 @@ function City() {
       return <group key={i} position={[x, -1.45, -14]}>
         <mesh position={[0, height / 2, 0]}><boxGeometry args={[2.5, height, 2.8]} /><meshStandardMaterial color="#111c39" metalness={0.7} roughness={0.42} /></mesh>
         {Array.from({ length: 4 }, (_, row) => <mesh key={row} position={[0, 1.1 + row * 0.8, 1.41]}><boxGeometry args={[1.85, 0.09, 0.025]} /><meshBasicMaterial color={i % 2 ? '#18dfff' : '#fa41d9'} /></mesh>)}
-        <mesh position={[0, height + 0.28, 0]}><boxGeometry args={[0.1, 0.6, 0.1]} /><meshBasicMaterial color="#ff58d8" /></mesh>
+        <mesh position={[0, height + 0.16, 0]}><cylinderGeometry args={[0.95, 1.1, 0.32, 24]} /><meshStandardMaterial color="#31465c" metalness={0.9} roughness={0.22} /></mesh>
+        <mesh position={[0, height + 0.95, 0]}><cylinderGeometry args={[0.025, 0.08, 1.5, 10]} /><meshStandardMaterial color="#7bc3db" metalness={0.85} roughness={0.25} /></mesh>
+        <mesh position={[0, height + 1.72, 0]}><sphereGeometry args={[0.13, 12, 8]} /><meshBasicMaterial color="#ff58d8" /></mesh>
       </group>
     })}
   </group>
@@ -66,6 +68,15 @@ function HelmetExhibit() {
   </group>
 }
 
-export function WorldScenery({ station }: { station: Station }) {
+export const WorldScenery = memo(function WorldScenery({ station }: { station: Station }) {
   return station.id === 'neon' ? <City /> : station.id === 'wind' ? <Sanctuary /> : <Hangar />
+})
+
+// Descarga estos modelos en segundo plano cuando la app ya está abierta.
+if (typeof window !== 'undefined') {
+  const preload = () => {
+    useGLTF.preload(`${import.meta.env.BASE_URL}assets/lantern.glb`)
+    useGLTF.preload(`${import.meta.env.BASE_URL}assets/scifi-helmet/SciFiHelmet.gltf`)
+  }
+  window.setTimeout(preload, 4000)
 }

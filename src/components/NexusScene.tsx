@@ -1,4 +1,4 @@
-import { ContactShadows, Float, OrbitControls, Sparkles, Stars, Text } from '@react-three/drei'
+import { Float, OrbitControls, Sparkles, Stars, Text } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { stations, type Station } from '../data/stations'
 import { NexusPortal } from './NexusPortal'
@@ -81,7 +81,6 @@ function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, f
       <circleGeometry args={[36, 180]} />
       <meshPhysicalMaterial color="#120b34" metalness={0.78} roughness={0.24} clearcoat={0.32} clearcoatRoughness={0.3} />
     </mesh>
-    <ContactShadows position={[0, -1.22, 0]} opacity={0.42} scale={62} blur={2.6} far={14} color="#120529" />
     {[3.1, 7.2, 12.2, 18.5, 26, 33].map((radius, index) => <mesh key={radius} position={[0, -1.17 + index * 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <torusGeometry args={[radius, index === 0 ? 0.08 : 0.035, 12, 112]} />
       <meshStandardMaterial color={index === 0 && stabilized ? '#73ffd5' : '#8458ff'} emissive={index === 0 && stabilized ? '#73ffd5' : '#5939cf'} emissiveIntensity={index === 0 ? 2.5 : 0.72} metalness={0.92} roughness={0.16} />
