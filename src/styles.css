@@ -132,6 +132,8 @@ h1 { margin: .35rem 0; font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -.
 
 .scene-loading, .scene-error { color: #f7f2ff; background: #100d2b; border: 1px solid #73e8ff; border-radius: 1rem; padding: 1rem; }
 .scene-loading { white-space: nowrap; }
+.motion-setting { display: flex; align-items: center; gap: .5rem; color: #e9faff; font-size: .82rem; }
+.motion-setting input { width: 1.15rem; height: 1.15rem; accent-color: #73e8ff; }
 .station-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: 85vh; overflow: auto; color: #f7f2ff; background: #100d2b; border: 1px solid #73e8ff; border-radius: 1rem; padding: 1.5rem; line-height: 1.5; }
 .station-dialog::backdrop { background: rgba(3, 4, 18, .8); }
 .game-mission { max-height: 76svh; overflow-y: auto; }

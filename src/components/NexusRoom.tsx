@@ -1,4 +1,6 @@
-import { Float, Sparkles, Text } from '@react-three/drei'
+import { Sparkles, Text } from '@react-three/drei'
+import { MotionFloat as Float } from './MotionFloat'
+import { useReducedMotion } from './motionPreference'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import { useThree } from '@react-three/fiber'
@@ -192,9 +194,11 @@ function MissionRelics({ station, activatedRelicIds, onActivateRelic }: { statio
 
 function RewardPulse({ name, icon }: { name: string, icon: string }) {
   const reward = useRef<Group>(null)
+  const reduced = useReducedMotion()
 
   useFrame(({ clock }) => {
     if (!reward.current) return
+    if (reduced) return
     reward.current.rotation.y = clock.elapsedTime * 0.9
     reward.current.position.y = 0.35 + Math.sin(clock.elapsedTime * 2.2) * 0.16
   })
@@ -210,8 +214,9 @@ function RewardPulse({ name, icon }: { name: string, icon: string }) {
 
 function VoidRift() {
   const rift = useRef<Group>(null)
+  const reduced = useReducedMotion()
   useFrame(({ clock }) => {
-    if (rift.current) rift.current.rotation.z = clock.elapsedTime * 0.55
+    if (rift.current && !reduced) rift.current.rotation.z = clock.elapsedTime * 0.55
   })
   return <group ref={rift} position={[0, -0.95, 1.8]} rotation={[-Math.PI / 2, 0, 0]}>
     <mesh><torusGeometry args={[2.4, 0.22, 18, 88]} /><meshStandardMaterial color="#ff3b9d" emissive="#7d004c" emissiveIntensity={4} /></mesh>
@@ -223,9 +228,11 @@ function VoidRift() {
 
 function MissionGate({ station, option, index, onAnswer }: { station: Station, option: string, index: number, onAnswer: (option: number) => void }) {
   const gate = useRef<Group>(null)
+  const reduced = useReducedMotion()
 
   useFrame(({ clock }) => {
     if (!gate.current) return
+    if (reduced) return
     gate.current.rotation.y = Math.sin(clock.elapsedTime * 1.15 + index) * 0.16
     gate.current.position.y = Math.sin(clock.elapsedTime * 2 + index) * 0.1
   })
@@ -242,9 +249,10 @@ function MissionGate({ station, option, index, onAnswer }: { station: Station, o
 
 function RoomArchitecture({ station }: Pick<NexusRoomProps, 'station'>) {
   const orbit = useRef<Group>(null)
+  const reduced = useReducedMotion()
 
   useFrame(({ clock }) => {
-    if (orbit.current) orbit.current.rotation.y = clock.elapsedTime * 0.18
+    if (orbit.current && !reduced) orbit.current.rotation.y = clock.elapsedTime * 0.18
   })
 
   return (
@@ -322,6 +330,7 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
 }
 
 export function NexusRoom({ station, onReturn, onStartMission, onTravel, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
+  const reduced = useReducedMotion()
   const [arrivedStops, setArrivedStops] = useState<number[]>([])
   const missionActive = missionState?.phase === 'active'
   const missionReady = missionState ? isMissionReady(missionState) : false
@@ -336,7 +345,7 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
       <directionalLight position={[4, 7, 5]} intensity={2.35} color="#dcd5ff" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-far={30} />
       <pointLight position={[0, 2, 0]} color={station.theme.primary} intensity={20} distance={14} />
       <pointLight position={[-4, 1, -3]} color={station.theme.secondary} intensity={12} distance={9} />
-      <Sparkles count={320} scale={[70, 10, 70]} size={2.1} speed={0.35} color={station.theme.secondary} />
+      {!reduced && <Sparkles count={320} scale={[70, 10, 70]} size={2.1} speed={0.35} color={station.theme.secondary} />}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.45, 0]} receiveShadow>
         <circleGeometry args={[60, 144]} />
         <meshPhysicalMaterial color="#10092b" metalness={0.78} roughness={0.27} clearcoat={0.26} clearcoatRoughness={0.28} />

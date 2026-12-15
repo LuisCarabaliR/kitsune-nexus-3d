@@ -1,4 +1,5 @@
-import { Float, Text } from '@react-three/drei'
+import { Text } from '@react-three/drei'
+import { MotionFloat as Float } from './MotionFloat'
 import type { Station } from '../data/stations'
 import { missionGatePositions } from './nexusExploration'
 

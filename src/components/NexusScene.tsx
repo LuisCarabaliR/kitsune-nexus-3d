@@ -12,6 +12,7 @@ import { roomCameraOrbit } from './roomCameraControls'
 import { Suspense, useRef } from 'react'
 import type { RoomMissionState } from './nexusExploration'
 import { FinalArena } from './FinalArena'
+import { useReducedMotion } from './motionPreference'
 
 type NexusSceneProps = {
   onSelect: (id: Station['id']) => void
@@ -53,6 +54,7 @@ type NexusPlazaProps = {
 
 const resonancePositions: [number, number, number][] = [[-3.5, -0.9, 2], [0, -0.9, 4.2], [3.5, -0.9, 2]]
 function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, finalUnlocked, finalComplete, onStartFinal, onResonance }: NexusPlazaProps) {
+  const reducedMotion = useReducedMotion()
   const stabilized = finalComplete
   const enteredPortal = useRef<Station['id'] | null>(null)
   const runPad = useRef(false)
@@ -75,8 +77,8 @@ function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, f
     <ambientLight intensity={0.22} />
     <directionalLight position={[5, 16, 8]} intensity={2.3} color="#b8d9ff" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-camera-far={70} />
     <pointLight position={[0, 2, 1]} intensity={stabilized ? 22 : 13} color={stabilized ? '#73ffd5' : '#995cff'} distance={30} />
-    <Stars radius={120} depth={50} count={1900} factor={2.5} saturation={0.6} fade speed={0.7} />
-    <Sparkles count={620} scale={[68, 14, 68]} size={2.3} speed={0.25} color={stabilized ? '#8dffe6' : '#7cecff'} />
+    <Stars radius={120} depth={50} count={1900} factor={2.5} saturation={0.6} fade speed={reducedMotion ? 0 : 0.7} />
+    {!reducedMotion && <Sparkles count={620} scale={[68, 14, 68]} size={2.3} speed={0.25} color={stabilized ? '#8dffe6' : '#7cecff'} />}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.25, 0]} receiveShadow>
       <circleGeometry args={[36, 180]} />
       <meshPhysicalMaterial color="#120b34" metalness={0.78} roughness={0.24} clearcoat={0.32} clearcoatRoughness={0.3} />
@@ -109,7 +111,7 @@ function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, f
         </mesh>
         {[0, 1, 2].map((marker) => {
           const markerAngle = (marker / 3) * Math.PI * 2 + 0.4
-          return <Float key={marker} speed={1 + marker * 0.2} rotationIntensity={0.35} floatIntensity={0.45}>
+          return <Float key={marker} speed={reducedMotion ? 0 : 1 + marker * 0.2} rotationIntensity={reducedMotion ? 0 : 0.35} floatIntensity={reducedMotion ? 0 : 0.45}>
             <group position={[districtX + Math.cos(markerAngle) * 3.35, 0.25 + marker * 0.35, districtZ + Math.sin(markerAngle) * 3.35]}>
               <mesh><octahedronGeometry args={[0.32, 0]} /><meshStandardMaterial color={station.theme.secondary} emissive={station.theme.primary} emissiveIntensity={1.25} metalness={0.85} roughness={0.18} /></mesh>
               <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.5, 0.025, 8, 32]} /><meshBasicMaterial color={station.theme.secondary} /></mesh>

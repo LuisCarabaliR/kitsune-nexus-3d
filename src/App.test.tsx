@@ -19,6 +19,17 @@ vi.mock('./components/NexusScene', () => ({
 import App from './App'
 
 describe('App', () => {
+  it('allows reduced-motion preference to be selected and retained', () => {
+    window.localStorage.removeItem('kitsune-reduced-motion')
+    render(<App />)
+    const toggle = screen.getByRole('checkbox', { name: /Reducir efectos de movimiento/i })
+    fireEvent.click(toggle)
+    expect(toggle).toBeChecked()
+    expect(window.localStorage.getItem('kitsune-reduced-motion')).toBe('true')
+    fireEvent.click(toggle)
+    expect(toggle).not.toBeChecked()
+    window.localStorage.removeItem('kitsune-reduced-motion')
+  })
   it('unlocks and completes the final challenge using the exterior core shortcuts', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /Activar núcleo de Ciudad Neón/i }))

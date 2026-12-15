@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import type { Group } from 'three'
 import type { Station } from '../data/stations'
 import { PortalShader } from './PortalShader'
+import { useReducedMotion } from './motionPreference'
 
 type NexusPortalProps = {
   station: Station
@@ -16,12 +17,14 @@ export function vortexPulse(elapsedTime: number): number {
 }
 
 export function NexusPortal({ station, unlocked, onSelect }: NexusPortalProps) {
+  const reducedMotion = useReducedMotion()
   const group = useRef<Group>(null)
   const vortex = useRef<Group>(null)
   const [hovered, setHovered] = useState(false)
 
   useFrame(({ clock }) => {
     if (!group.current) return
+    if (reducedMotion) { group.current.rotation.y = 0; group.current.position.y = station.theme.position[1]; if (vortex.current) { vortex.current.rotation.z = 0; vortex.current.scale.setScalar(1) }; return }
     group.current.rotation.y = Math.sin(clock.elapsedTime * 0.45 + station.theme.position[0]) * 0.13
     group.current.position.y = station.theme.position[1] + Math.sin(clock.elapsedTime + station.theme.position[0]) * 0.12
     if (vortex.current) {
@@ -74,7 +77,7 @@ export function NexusPortal({ station, unlocked, onSelect }: NexusPortalProps) {
         <mesh position={[0, 1.18, 0]}><octahedronGeometry args={[0.19, 0]} /><meshStandardMaterial color={station.theme.secondary} emissive={station.theme.secondary} emissiveIntensity={1.8} /></mesh>
       </group>)}
       <mesh position={[0, -0.82, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[1.15, 1.48, 64]} /><meshBasicMaterial color={station.theme.primary} transparent opacity={0.42} /></mesh>
-      <Sparkles count={36} scale={[1.9, 1.9, 0.3]} size={2.4} speed={0.8} color={station.theme.secondary} />
+      {!reducedMotion && <Sparkles count={36} scale={[1.9, 1.9, 0.3]} size={2.4} speed={0.8} color={station.theme.secondary} />}
       <pointLight color={unlocked ? station.theme.primary : '#333047'} intensity={unlocked ? hovered ? 24 : 12 : 2} distance={5} />
       <Text position={[0, -1.5, 0]} fontSize={0.24} color="#f5f1ff" anchorX="center">
         {unlocked ? station.name : `${station.name} · BLOQUEADO`}

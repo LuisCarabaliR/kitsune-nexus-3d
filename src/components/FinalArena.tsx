@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { Group } from 'three'
 import { NexusExplorer } from './NexusExplorer'
+import { useReducedMotion } from './motionPreference'
 
 type Props = { step: number, complete: boolean, onAction: (index: number) => void, onReturn: () => void }
 const markers = [
@@ -14,16 +15,18 @@ const markers = [
 
 function VictoryEffect() {
   const rings = useRef<Group>(null)
-  useFrame(({ clock }) => { if (rings.current) rings.current.rotation.y = clock.elapsedTime * 0.65 })
+  const reduced = useReducedMotion()
+  useFrame(({ clock }) => { if (rings.current && !reduced) rings.current.rotation.y = clock.elapsedTime * 0.65 })
   return <group position={[0, 0.7, -19]}>
     <pointLight color="#9dffe3" intensity={45} distance={25} />
-    <Sparkles count={180} scale={[12, 10, 12]} size={4} speed={0.7} color="#b8ffdf" />
+    {!reduced && <Sparkles count={180} scale={[12, 10, 12]} size={4} speed={0.7} color="#b8ffdf" />}
     <group ref={rings}>{[0, 1, 2].map((index) => <mesh key={index} rotation={[Math.PI / 2 + index * 0.6, index * 0.7, 0]}><torusGeometry args={[2 + index * 0.5, 0.045, 10, 64]} /><meshBasicMaterial color={index === 1 ? '#ffe7a1' : '#8affef'} transparent opacity={0.8} /></mesh>)}</group>
     <Text position={[0, 3.2, 0]} fontSize={0.46} color="#d6ffef" anchorX="center">NEXUS ESTABILIZADO</Text>
   </group>
 }
 
 export function FinalArena({ step, complete, onAction, onReturn }: Props) {
+  const reduced = useReducedMotion()
   const { camera } = useThree()
   const enteredRun = useRef(false)
   useEffect(() => { camera.position.set(0, 15, 31) }, [camera])
@@ -33,8 +36,8 @@ export function FinalArena({ step, complete, onAction, onReturn }: Props) {
     <hemisphereLight args={['#b5dcff', '#1b1239', 1.3]} />
     <ambientLight intensity={0.45} />
     <directionalLight position={[5, 18, 9]} intensity={2} />
-    <Stars radius={100} depth={40} count={1600} factor={2} fade />
-    <Sparkles count={350} scale={[60, 10, 60]} size={2} speed={0.25} color="#9af8ff" />
+    <Stars radius={100} depth={40} count={1600} factor={2} fade speed={reduced ? 0 : 1} />
+    {!reduced && <Sparkles count={350} scale={[60, 10, 60]} size={2} speed={0.25} color="#9af8ff" />}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.25, 0]} receiveShadow><circleGeometry args={[35, 128]} /><meshStandardMaterial color="#101d36" metalness={0.7} roughness={0.36} /></mesh>
     {[6, 13, 21, 29].map((radius) => <mesh key={radius} position={[0, -1.2, 0]} rotation={[-Math.PI / 2, 0, 0]}><torusGeometry args={[radius, 0.035, 10, 96]} /><meshBasicMaterial color="#5888c8" transparent opacity={0.5} /></mesh>)}
     {Array.from({ length: 10 }, (_, index) => {

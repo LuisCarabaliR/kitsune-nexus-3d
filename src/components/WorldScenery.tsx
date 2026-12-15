@@ -1,4 +1,5 @@
-import { Float, Text, useGLTF } from '@react-three/drei'
+import { Text, useGLTF } from '@react-three/drei'
+import { MotionFloat as Float } from './MotionFloat'
 import { memo, Suspense, useMemo } from 'react'
 import { Box3, Vector3 } from 'three'
 import type { Station } from '../data/stations'

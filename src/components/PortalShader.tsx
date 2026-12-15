@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { Color, DoubleSide, type ShaderMaterial } from 'three'
+import { useReducedMotion } from './motionPreference'
 
 // El vértice conserva la geometría del portal y entrega sus coordenadas UV.
 const vertexShader = `
@@ -34,6 +35,7 @@ void main() {
 type Props = { primary: string; secondary: string; opacity: number }
 
 export function PortalShader({ primary, secondary, opacity }: Props) {
+  const reducedMotion = useReducedMotion()
   const material = useRef<ShaderMaterial>(null)
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
@@ -41,7 +43,7 @@ export function PortalShader({ primary, secondary, opacity }: Props) {
     uSecondary: { value: new Color(secondary) },
     uOpacity: { value: opacity },
   }), [primary, secondary, opacity])
-  useFrame(({ clock }) => { if (material.current) material.current.uniforms.uTime.value = clock.elapsedTime })
+  useFrame(({ clock }) => { if (material.current) material.current.uniforms.uTime.value = reducedMotion ? 0 : clock.elapsedTime })
   return <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} transparent depthWrite={false} side={DoubleSide} />
 }
 

@@ -1,4 +1,6 @@
-import { Float, Text } from '@react-three/drei'
+import { Text } from '@react-three/drei'
+import { MotionFloat as Float } from './MotionFloat'
+import { useReducedMotion } from './motionPreference'
 import { useFrame } from '@react-three/fiber'
 import { useRef, useState } from 'react'
 import type { Group } from 'three'
@@ -12,11 +14,13 @@ type NexusEnergyCoreProps = {
 }
 
 export function NexusEnergyCore({ station, active, position, onActivate }: NexusEnergyCoreProps) {
+  const reduced = useReducedMotion()
   const core = useRef<Group>(null)
   const [hovered, setHovered] = useState(false)
 
   useFrame(({ clock }) => {
     if (!core.current) return
+    if (reduced) return
     core.current.rotation.y = clock.elapsedTime * (active ? 0.85 : 0.35)
     core.current.position.y = position[1] + Math.sin(clock.elapsedTime * 1.6 + position[0]) * (active ? 0.15 : 0.06)
   })
