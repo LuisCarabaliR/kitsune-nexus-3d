@@ -12,6 +12,7 @@ import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-v
 import { advanceDoubleJump, moveExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
 import { needsVrm0Rotation } from './vrmOrientation'
 import { selectAvatarMotion, type AvatarMotion } from './avatarMotion'
+import { isInterfaceTarget } from './gameKeyboard'
 
 type NexusExplorerProps = {
   onMove?: (position: [number, number, number]) => void
@@ -134,6 +135,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isInterfaceTarget(event.target, event.code)) return
       if (event.code === 'Space') {
         event.preventDefault()
         if (!event.repeat) jumpQueued.current = true
@@ -146,7 +148,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
       pressedKeys.current.add(event.code)
     }
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.code === 'Space') event.preventDefault()
+      if (event.code === 'Space' && !isInterfaceTarget(event.target, event.code)) event.preventDefault()
       pressedKeys.current.delete(event.code)
     }
     window.addEventListener('keydown', onKeyDown)

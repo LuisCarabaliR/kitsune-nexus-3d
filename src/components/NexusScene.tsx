@@ -132,7 +132,7 @@ function NexusPlaza({ activeCoreIds, onActivateCore, onSelect, finalAvailable, f
       <Text position={[0, 0.8, 0]} fontSize={0.22} color="#ffffff" anchorX="center">{['1 · CORRER', '2 · PULSO Q', '3 · DOBLE SALTO'][index]}</Text>
     </group>)}
     <Text position={[0, 0.55, -2.8]} fontSize={0.22} color="#d8d1ff" anchorX="center">PLAZA CENTRAL · ELIGE UN DISTRITO</Text>
-    <Suspense fallback={null}><NexusExplorer initialPosition={plazaExplorerStart} abilities={activeCoreIds} onMove={(position) => { if (Math.hypot(position[0] - resonancePositions[0][0], position[2] - resonancePositions[0][2]) >= 1.3) runPad.current = false; handleExplorerMove(position) }} onAbility={(ability, position) => {
+    <Suspense fallback={<Html center><p className="scene-loading" role="status">Cargando a Lumi y sus animaciones…</p></Html>}><NexusExplorer initialPosition={plazaExplorerStart} abilities={activeCoreIds} onMove={(position) => { if (Math.hypot(position[0] - resonancePositions[0][0], position[2] - resonancePositions[0][2]) >= 1.3) runPad.current = false; handleExplorerMove(position) }} onAbility={(ability, position) => {
       if (!finalAvailable || finalComplete) return
       const index = ability === 'run' ? 0 : ability === 'pulse' ? 1 : 2
       const [x, , z] = resonancePositions[index]

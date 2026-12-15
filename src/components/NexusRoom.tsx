@@ -8,6 +8,7 @@ import { useFollowTurn } from './useFollowTurn'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Station } from '../data/stations'
 import { VrmLumi } from './NexusExplorer'
+import { isInterfaceTarget } from './gameKeyboard'
 import { advanceJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
 import { isMissionReady, missionGateAtPosition, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
 import { MissionCourse } from './missionCourse'
@@ -53,6 +54,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (isInterfaceTarget(event.target, event.code)) return
       if (event.code === 'Space') {
         event.preventDefault()
         if (!event.repeat) jumpQueued.current = true
@@ -64,7 +66,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       pressedKeys.current.add(event.code)
     }
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.code === 'Space') event.preventDefault()
+      if (event.code === 'Space' && !isInterfaceTarget(event.target, event.code)) event.preventDefault()
       pressedKeys.current.delete(event.code)
     }
     window.addEventListener('keydown', onKeyDown)
