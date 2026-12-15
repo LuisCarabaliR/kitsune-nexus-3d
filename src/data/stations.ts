@@ -44,8 +44,8 @@ export const stations: Station[] = [
     id: 'wind',
     name: 'Santuario del Viento',
     subtitle: 'Arquitectura suspendida',
-    description: 'Observa capas, atmósfera y movimiento dentro de un santuario orbital.',
-    theme: { primary: '#8c5cff', secondary: '#66ffd8', position: [0, 0.5, -18] },
+    description: 'Explora corrientes doradas, arena suspendida y profundidad atmosférica en un santuario del viento.',
+    theme: { primary: '#dc992d', secondary: '#ffe1a0', position: [0, 0.5, -18] },
     room: {
       mission: 'Activa los anillos suspendidos y descubre sus capas atmosféricas.',
       learningPoints: ['Profundidad aérea', 'Capas orbitales', 'Movimiento ambiental'],
