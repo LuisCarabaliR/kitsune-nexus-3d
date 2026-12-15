@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { toggleDiscovery } from './stationDiscoveryState'
+import { nearDiscovery, toggleDiscovery } from './stationDiscoveryState'
 
 describe('interacciones de estación', () => {
+  it('detecta la cercanía para activar la interacción con E', () => {
+    expect(nearDiscovery([6, 0, -5])).toBe(true)
+    expect(nearDiscovery([0, 0, 0])).toBe(false)
+  })
   it('activa y desactiva las experiencias de luz y viento', () => {
     for (const station of ['neon', 'wind'] as const) {
       const active = toggleDiscovery({ activated: false, paused: false }, station)

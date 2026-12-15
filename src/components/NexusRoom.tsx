@@ -21,6 +21,7 @@ import { missionEntranceAt, missionEntrances, nextWorld, transitEntranceAt, tran
 import { getStation } from '../data/stations'
 import { shouldStartCoreMission, returnPortalPosition } from './roomCore'
 import { StationDiscovery } from './StationDiscovery'
+import { nearDiscovery, toggleDiscovery } from './stationDiscoveryState'
 
 type NexusRoomProps = {
   station: Station
@@ -32,7 +33,7 @@ type NexusRoomProps = {
   onActivateRelic: (relicId: number) => void
 }
 
-function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival, missionPhase }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void, missionPhase: RoomMissionState['phase'] }) {
+function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival, missionPhase, onDiscovery }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void, missionPhase: RoomMissionState['phase'], onDiscovery: () => void }) {
   const pressedKeys = useRef(new Set<string>())
   const moving = useRef(false)
   const jumpQueued = useRef(false)
@@ -149,9 +150,11 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
         velocity.current = [0, 0, 0]
         jump.current = { height: 0, velocity: 0 }
       }
-      const relicId = !taxi && missionActive ? relicAtPosition(position) : null
+      const discovery = !taxi && nearDiscovery(position)
+      if (discovery) onDiscovery()
+      const relicId = !taxi && !discovery && missionActive ? relicAtPosition(position) : null
       if (relicId !== null) onActivateRelic(relicId)
-      else if (!taxi && missionReady) {
+      else if (!taxi && !discovery && missionReady) {
         const selectedGate = missionGateAtPosition(position)
         if (selectedGate !== null) onMissionAnswer(selectedGate)
       }
@@ -332,13 +335,15 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
 
 export function NexusRoom({ station, onReturn, onStartMission, onTravel, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
   const reduced = useReducedMotion()
+  const [discovery, setDiscovery] = useState({ activated: false, paused: false })
+  const interactDiscovery = () => setDiscovery((current) => toggleDiscovery(current, station.id))
   const [arrivedStops, setArrivedStops] = useState<number[]>([])
   const missionActive = missionState?.phase === 'active'
   const missionReady = missionState ? isMissionReady(missionState) : false
   const inVoid = missionState?.phase === 'void'
   return (
     <group>
-      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} missionPhase={missionState?.phase ?? 'idle'} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
+      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} missionPhase={missionState?.phase ?? 'idle'} onDiscovery={interactDiscovery} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={[station.id === 'wind' ? '#302315' : station.id === 'mecha' ? '#101923' : '#070b20']} />
       <fog attach="fog" args={[station.id === 'wind' ? '#6b4b25' : station.id === 'mecha' ? '#182735' : '#111032', 60, 120]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
@@ -397,7 +402,7 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
       <RoomArchitecture station={station} />
       <group position={[0, 1.015, 0]} scale={1.7}><StationLandscape station={station} /></group>
       <group position={[0, 0.5075, 0]} scale={1.35}><WorldScenery station={station} /></group>
-      <StationDiscovery station={station} />
+      <StationDiscovery station={station} state={discovery} onInteract={interactDiscovery} />
       {missionActive && <MissionRelics station={station} activatedRelicIds={missionState?.activatedRelicIds ?? []} onActivateRelic={onActivateRelic} />}
       {missionReady && <MissionCourse station={station} />}
       {missionReady && <group position={[0, -0.32, 2.65]}>
