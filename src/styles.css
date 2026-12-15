@@ -132,6 +132,7 @@ h1 { margin: .35rem 0; font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -.
 
 .scene-loading, .scene-error { color: #f7f2ff; background: #100d2b; border: 1px solid #73e8ff; border-radius: 1rem; padding: 1rem; }
 .scene-loading { white-space: nowrap; }
+.game-mission { max-height: 76svh; overflow-y: auto; }
 .scene-error { min-height: 16rem; display: grid; align-content: center; justify-items: start; padding: 2rem; }
 button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
@@ -142,6 +143,7 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
   .game-hud, .game-mission, .game-shell .station-panel, .game-nav, .profile-dock, .game-shell .accessibility-note { position: static; transform: none; width: 100%; max-width: none; margin: 0; }
   .game-hud { order: 0; }
   .game-mission { order: 2; }
+  .game-mission { max-height: none; overflow: visible; }
   .game-shell .station-panel { order: 3; }
   .game-nav { order: 4; }
   .profile-dock { display: block; order: 5; }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NexusScene } from './components/NexusScene'
 import { SceneErrorBoundary } from './components/SceneErrorBoundary'
+import { FinalQuiz } from './components/FinalQuiz'
 import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
 import { activateCore, createMission, isPortalUnlocked, missionProgress } from './components/nexusMission'
@@ -99,6 +100,7 @@ export default function App() {
             </>}
             {mode === 'final' && <button className="room-action secondary" type="button" onClick={leaveRoom}>Volver al Nexus</button>}
           </section>}
+          {finalChallenge.complete && <FinalQuiz />}
           {exploredCount > 0 && <button className="room-action secondary reset-action" type="button" onClick={() => { clearExplorationProgress(window.localStorage); setExploration(createExplorationProgress()); setMission(createMission()); setFinalChallenge(createFinalChallenge()); setFinalStarted(false) }}>Reiniciar</button>}
         </section>
         <aside className={mode === 'final' ? 'station-panel final-hidden' : 'station-panel'} aria-live="polite">

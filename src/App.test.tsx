@@ -32,6 +32,19 @@ describe('App', () => {
     expect(screen.getByText(/Lumi sincronizó el núcleo central/i)).toBeInTheDocument()
     expect(screen.getByText(/Núcleos estabilizados: 3\/3/i)).toBeInTheDocument()
   })
+  it('explains the final quiz answers and allows a retry without losing activated cores', () => {
+    render(<App />)
+    for (const station of ['Ciudad Neón', 'Santuario del Viento', 'Hangar Mecha']) fireEvent.click(screen.getByRole('button', { name: `Activar núcleo de ${station}` }))
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar desafío central/i }))
+    for (let index = 0; index < 4; index += 1) fireEvent.click(screen.getByRole('button', { name: /Completar objetivo actual/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Iniciar quiz final opcional/i }))
+    for (const option of ['Emissive', 'Niebla atmosférica', 'Metalness y roughness', 'Etiquetas y señales textuales']) fireEvent.click(screen.getByRole('button', { name: option }))
+    expect(screen.getByText(/Resultado: 4\/4/i)).toBeInTheDocument()
+    expect(screen.getByText(/Las etiquetas y señales textuales complementan/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Reiniciar quiz/i }))
+    expect(screen.getByText(/Pregunta 1 de 4/i)).toBeInTheDocument()
+    expect(screen.getByText(/Núcleos estabilizados: 3\/3/i)).toBeInTheDocument()
+  })
   it('shows the three station names and a selected station panel', () => {
     render(<App />)
 
