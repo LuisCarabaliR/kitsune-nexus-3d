@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NexusScene } from './components/NexusScene'
+import { SceneErrorBoundary } from './components/SceneErrorBoundary'
 import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
 import { activateCore, createMission, isPortalUnlocked, missionProgress } from './components/nexusMission'
@@ -49,7 +50,7 @@ export default function App() {
   return (
     <main className="game-shell">
       <section className="scene-layout" aria-label="Exploración 3D">
-        <NexusScene onSelect={(id) => {
+        <SceneErrorBoundary onReturn={leaveRoom}><NexusScene onSelect={(id) => {
           setSelectedId(id)
           setChallengeOpen(false)
           setChosenOption(null)
@@ -60,7 +61,7 @@ export default function App() {
           setChosenOption(option)
           setRoomMission(next)
           if (next.phase === 'success') { setExploration((current) => exploreStation(current, selectedStation.id)); setMission((current) => activateCore(current, selectedStation.id)) }
-        }} />
+        }} /></SceneErrorBoundary>
         {mode === 'final' && finalChallenge.complete && <section className="victory-overlay" role="region" aria-labelledby="victory-title" aria-live="polite">
           <div className="victory-card">
             <p className="panel-label">DESAFÍO FINAL COMPLETADO</p>

@@ -72,11 +72,4 @@ export const WorldScenery = memo(function WorldScenery({ station }: { station: S
   return station.id === 'neon' ? <City /> : station.id === 'wind' ? <Sanctuary /> : <Hangar />
 })
 
-// Descarga estos modelos en segundo plano cuando la app ya está abierta.
-if (typeof window !== 'undefined') {
-  const preload = () => {
-    useGLTF.preload(`${import.meta.env.BASE_URL}assets/lantern.glb`)
-    useGLTF.preload(`${import.meta.env.BASE_URL}assets/scifi-helmet/SciFiHelmet.gltf`)
-  }
-  window.setTimeout(preload, 4000)
-}
+// Los modelos decorativos se descargan únicamente al entrar en su estación.

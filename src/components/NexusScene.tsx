@@ -1,4 +1,4 @@
-import { Float, OrbitControls, Sparkles, Stars, Text } from '@react-three/drei'
+import { Float, Html, OrbitControls, Sparkles, Stars, Text } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { stations, type Station } from '../data/stations'
 import { NexusPortal } from './NexusPortal'
@@ -152,7 +152,7 @@ export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], ac
   return (
     <div className="nexus-canvas" role="img" aria-label="Escena 3D del Nexus Central con tres portales explorables">
       <Canvas camera={{ position: initialPlazaCamera.position, fov: 54 }} shadows dpr={[1, 1.5]}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<Html center><p className="scene-loading" role="status">Cargando escenario 3D…</p></Html>}>
           {mode === 'room' ? <NexusRoom key={station.id} station={station} onTravel={onSelect} onReturn={onReturnToNexus} onStartMission={onStartRoomMission} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : mode === 'final' ? <FinalArena step={finalStep} complete={finalComplete} onAction={onResonance} onReturn={onReturnToNexus} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={false} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
         </Suspense>
         <OrbitControls
