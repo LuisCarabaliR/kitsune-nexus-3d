@@ -73,6 +73,18 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i })).toBeEnabled()
   })
 
+  it('shows the remaining objectives after completing a station and returning to the plaza', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Activar misión 3D/i }))
+    for (let index = 1; index <= 3; index += 1) fireEvent.click(screen.getByRole('button', { name: `Fragmento de escena ${index}` }))
+    fireEvent.click(screen.getByRole('button', { name: 'Emissive' }))
+    fireEvent.click(screen.getByRole('button', { name: /Volver al Nexus/i }))
+    expect(screen.getByText(/Núcleos estabilizados: 1\/3/i)).toBeInTheDocument()
+    expect(screen.getByText(/Objetivo: activa los núcleos pendientes.*Santuario del Viento, Hangar Mecha/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Núcleo de Ciudad Neón activo/i })).toBeDisabled()
+  })
+
   it('passes mission state and the activation callback to the 3D scene', () => {
     render(<App />)
 

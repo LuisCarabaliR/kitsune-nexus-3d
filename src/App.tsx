@@ -78,6 +78,9 @@ export default function App() {
         </header>
         <section className="mission-panel game-mission" aria-label="Misión del Nexus">
           <p className="panel-label">NÚCLEOS DE ENERGÍA</p>
+          <p role="status">{progress < stations.length
+            ? `Objetivo: activa los núcleos pendientes en el orden que prefieras: ${stations.filter((station) => !mission.activeCoreIds.includes(station.id)).map((station) => station.name).join(', ')}.`
+            : finalChallenge.complete ? 'Objetivo completado: el Nexus está estabilizado.' : 'Objetivo: acércate al núcleo central para iniciar la prueba final.'}</p>
           <p>Habilidades: {mission.activeCoreIds.includes('neon') ? 'Shift · correr' : 'Carrera bloqueada'} · {mission.activeCoreIds.includes('wind') ? 'Q · pulso' : 'Pulso bloqueado'} · {mission.activeCoreIds.includes('mecha') ? 'Espacio dos veces · doble salto' : 'Doble salto bloqueado'}</p>
           <div className="core-actions">
             {stations.map((station) => {
