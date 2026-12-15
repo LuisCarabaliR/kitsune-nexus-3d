@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { NexusScene } from './components/NexusScene'
 import { SceneErrorBoundary } from './components/SceneErrorBoundary'
 import { FinalQuiz } from './components/FinalQuiz'
+import { StationInfo } from './components/StationInfo'
 import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
 import { activateCore, createMission, isPortalUnlocked, missionProgress } from './components/nexusMission'
@@ -113,6 +114,7 @@ export default function App() {
           </div>
           {mode === 'room' ? <>
             <ul className="learning-points">{selectedStation.room.learningPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+            <StationInfo station={selectedStation} capsuleAvailable={activeRelics > 0 || roomMission.phase === 'success'} />
             {roomMission.phase === 'void' ? <section className="challenge-card" aria-label="Misión perdida">
               <p className="panel-label">FALLA DIMENSIONAL</p>
               <p className="challenge-feedback">Misión perdida · Lumi cayó en la grieta dimensional. Regresa al Nexus y entra de nuevo para reintentar.</p>

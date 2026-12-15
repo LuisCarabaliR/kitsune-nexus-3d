@@ -86,6 +86,14 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i })).toBeEnabled()
   })
 
+  it('unlocks the educational capsule after activating a fragment', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Activar misión 3D/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Fragmento de escena 1/i }))
+    expect(screen.getByText(/Emissive aporta color propio al material/i)).toBeInTheDocument()
+  })
+
   it('shows the remaining objectives after completing a station and returning to the plaza', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i }))
