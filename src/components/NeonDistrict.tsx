@@ -1,4 +1,5 @@
-import { Float, Text } from '@react-three/drei'
+import { Text } from '@react-three/drei'
+import { MotionFloat as Float } from './MotionFloat'
 import { memo } from 'react'
 import { taxiStopsForWorld } from './neonTaxi'
 import type { RoomId } from './roomMovement'
