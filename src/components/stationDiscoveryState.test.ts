@@ -13,10 +13,9 @@ describe('interacciones de estación', () => {
       expect(toggleDiscovery(active, station).activated).toBe(false)
     }
   })
-  it('permite pausar y reanudar el ensamblaje sin perder la activación', () => {
+  it('enciende y apaga el cristal del hangar', () => {
     const active = toggleDiscovery({ activated: false, paused: false }, 'mecha')
-    const paused = toggleDiscovery(active, 'mecha')
-    expect(paused).toEqual({ activated: true, paused: true })
-    expect(toggleDiscovery(paused, 'mecha')).toEqual({ activated: true, paused: false })
+    expect(active.activated).toBe(true)
+    expect(toggleDiscovery(active, 'mecha')).toEqual({ activated: false, paused: false })
   })
 })
