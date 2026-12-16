@@ -16,10 +16,16 @@ vi.mock('./components/NexusScene', () => ({
   ),
 }))
 
-import App from './App'
+import EntryApp, { Game as App } from './App'
 
 describe('App', () => {
   beforeEach(() => window.localStorage.clear())
+  it('shows the original entry screen and opens the game', () => {
+    render(<EntryApp />)
+    expect(screen.getByRole('button', { name: /Activar música/i })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Abrir el Nexus/i }))
+    expect(screen.getByRole('region', { name: /Exploración 3D/i })).toBeInTheDocument()
+  })
   it('retains activated cores after reloading the application', () => {
     const first = render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /Activar núcleo de Ciudad Neón/i }))
@@ -84,6 +90,13 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Volver al Nexus/i }))
     expect(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i })).toBeInTheDocument()
+  })
+  it('offers an optional replay when visiting an already activated core', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Activar núcleo de Ciudad Neón/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i }))
+    expect(screen.getByRole('button', { name: /Repetir misión 3D/i })).toBeInTheDocument()
+    expect(screen.getByText(/Shift · correr/i)).toBeInTheDocument()
   })
 
   it('shows the explorer profile with skills and project links', () => {

@@ -5,6 +5,7 @@ import { FinalQuiz } from './components/FinalQuiz'
 import { StationInfo } from './components/StationInfo'
 import { setReducedMotion, useReducedMotion } from './components/motionPreference'
 import { SoundControls } from './components/SoundControls'
+import { Intro } from './components/Intro'
 import { playGameCue } from './components/gameAudio'
 import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
@@ -14,7 +15,7 @@ import { clearExplorationProgress, loadExplorationProgress, saveExplorationProgr
 import { createFinalChallenge, playResonance } from './components/finalChallenge'
 import './styles.css'
 
-export default function App() {
+export function Game() {
   const reducedMotion = useReducedMotion()
   const [selectedId, setSelectedId] = useState(stations[0].id)
   const [mode, setMode] = useState<ExperienceMode>('nexus')
@@ -135,6 +136,7 @@ export default function App() {
           <div className="mission-answers">{selectedStation.room.challenge.options.map((option, index) => <button className="core-action" type="button" key={option} onClick={() => answerRoom(index)}>{String.fromCharCode(65 + index)}. {option}</button>)}</div>
           <p>Intentos fallidos: {roomMission.failures}/2</p>
         </section>}
+        {mode === 'room' && roomMission.phase === 'success' && <p className="ability-notice" role="status">✦ Habilidad desbloqueada: {roomMission.reward?.name}{selectedStation.id === 'neon' ? ' · Mantén Shift y W para correr.' : ''}</p>}
         <aside className={mode === 'final' ? 'station-panel final-hidden' : 'station-panel'} aria-live="polite">
           <p className="panel-label">{mode === 'final' ? 'ARENA FINAL' : mode === 'room' ? 'SALA ACTIVA' : 'ESTACIÓN SELECCIONADA'}</p>
           <h2>{mode === 'room' ? `Sala: ${selectedStation.name}` : selectedStation.name}</h2>
@@ -163,7 +165,7 @@ export default function App() {
               <p className="challenge-feedback">{missionReady ? 'Las compuertas se materializaron: llega a una ruta, salta para elegir o usa E.' : 'Las compuertas aparecerán al sincronizar los tres fragmentos.'}</p>
               <p className="mission-progress">Fallas de estabilidad: {roomMission.failures}/2</p>
               <p className="challenge-feedback">Una primera falla altera el núcleo. A la segunda, la grieta dimensional se abre bajo la exploradora.</p>
-            </section> : <button className="room-action" type="button" onClick={startRoomChallenge}>Activar misión 3D</button>}
+            </section> : <button className="room-action" type="button" onClick={startRoomChallenge}>{mission.activeCoreIds.includes(selectedStation.id) ? 'Repetir misión 3D' : 'Activar misión 3D'}</button>}
             <button className="room-action secondary" type="button" onClick={leaveRoom}>Volver al Nexus</button>
           </> : mode === 'nexus' ? <>
             <button className="room-action" type="button" onClick={enterSelectedRoom}>Entrar a {selectedStation.name}</button>
@@ -205,4 +207,9 @@ export default function App() {
       </section>
     </main>
   )
+}
+
+export default function App() {
+  const [entered, setEntered] = useState(false)
+  return entered ? <Game /> : <Intro onEnter={() => setEntered(true)} />
 }
