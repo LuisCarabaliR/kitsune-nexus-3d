@@ -94,10 +94,25 @@ export function playGameCue(cue: Cue) {
   osc.frequency.setValueAtTime(start, now)
   osc.frequency.exponentialRampToValueAtTime(end, now + duration)
   envelope.gain.setValueAtTime(0.0001, now)
-  envelope.gain.exponentialRampToValueAtTime(cue === 'step' ? 0.035 : 0.16, now + 0.025)
+  envelope.gain.exponentialRampToValueAtTime(cue === 'step' ? 0.075 : 0.16, now + 0.025)
   envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration)
   osc.connect(envelope).connect(master)
   osc.start(now)
   osc.stop(now + duration + 0.03)
   osc.onended = () => { osc.disconnect(); envelope.disconnect() }
+  if (cue === 'step' && atmosphere?.noise.buffer) {
+    const texture = context.createBufferSource()
+    const filter = context.createBiquadFilter()
+    const gain = context.createGain()
+    texture.buffer = atmosphere.noise.buffer
+    filter.type = 'bandpass'
+    filter.frequency.value = 900
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09)
+    texture.connect(filter).connect(gain).connect(master)
+    texture.start(now, Math.random())
+    texture.stop(now + 0.1)
+    texture.onended = () => { texture.disconnect(); filter.disconnect(); gain.disconnect() }
+  }
 }
