@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NexusScene } from './components/NexusScene'
 import { SceneErrorBoundary } from './components/SceneErrorBoundary'
 import { FinalQuiz } from './components/FinalQuiz'
 import { StationInfo } from './components/StationInfo'
 import { setReducedMotion, useReducedMotion } from './components/motionPreference'
+import { SoundControls } from './components/SoundControls'
+import { playGameCue } from './components/gameAudio'
 import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
 import { activateCore, createMission, isPortalUnlocked, missionProgress } from './components/nexusMission'
@@ -28,6 +30,22 @@ export default function App() {
   const exploredCount = explorationCount(exploration)
   const activeRelics = relicProgress(roomMission)
   const missionReady = isMissionReady(roomMission)
+  const previousSoundState = useRef({ mode, selectedId, activeRelics, phase: roomMission.phase, failures: roomMission.failures, progress, finalStep: finalChallenge.step, finalComplete: finalChallenge.complete })
+  useEffect(() => {
+    const previous = previousSoundState.current
+    if (previous.mode !== mode || (mode === 'room' && previous.selectedId !== selectedId)) playGameCue('portal')
+    if (activeRelics > previous.activeRelics && mode === 'room') playGameCue('fragment')
+    if (roomMission.failures > previous.failures) playGameCue('failure')
+    if ((roomMission.phase === 'success' && previous.phase !== 'success') || progress > previous.progress) playGameCue('success')
+    if (finalChallenge.step > previous.finalStep && !finalChallenge.complete) playGameCue('success')
+    if (finalChallenge.complete && !previous.finalComplete) playGameCue('victory')
+    previousSoundState.current = { mode, selectedId, activeRelics, phase: roomMission.phase, failures: roomMission.failures, progress, finalStep: finalChallenge.step, finalComplete: finalChallenge.complete }
+  }, [mode, selectedId, activeRelics, roomMission.phase, roomMission.failures, progress, finalChallenge.step, finalChallenge.complete])
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => { if (event.target instanceof Element && event.target.closest('button:not([aria-pressed])')) playGameCue('select') }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
   const finalObjectives = ['Corre hasta la plataforma rosa manteniendo Shift.', 'Acércate al receptor verde y lanza un pulso con Q.', 'En la plataforma naranja, pulsa Espacio dos veces en el aire.', 'Llega al núcleo del fondo y pulsa E para estabilizarlo.']
   const startFinal = () => { if (progress === 3) { setFinalStarted(true); setMode('final') } }
   useEffect(() => {
@@ -84,6 +102,7 @@ export default function App() {
         <section className="mission-panel game-mission" aria-label="Misión del Nexus">
           <p className="panel-label">NÚCLEOS DE ENERGÍA</p>
           <label className="motion-setting"><input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} /> Reducir efectos de movimiento</label>
+          <SoundControls mode={mode} stationId={selectedStation.id} />
           <p role="status">{progress < stations.length
             ? `Objetivo: activa los núcleos pendientes en el orden que prefieras: ${stations.filter((station) => !mission.activeCoreIds.includes(station.id)).map((station) => station.name).join(', ')}.`
             : finalChallenge.complete ? 'Objetivo completado: el Nexus está estabilizado.' : 'Objetivo: acércate al núcleo central para iniciar la prueba final.'}</p>

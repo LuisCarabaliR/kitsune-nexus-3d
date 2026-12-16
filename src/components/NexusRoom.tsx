@@ -11,6 +11,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Station } from '../data/stations'
 import { VrmLumi } from './NexusExplorer'
 import { isInterfaceTarget } from './gameKeyboard'
+import { playGameCue } from './gameAudio'
 import { advanceJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
 import { isMissionReady, missionGateAtPosition, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
 import { MissionCourse } from './missionCourse'
@@ -34,6 +35,7 @@ type NexusRoomProps = {
 }
 
 function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival, missionPhase, onDiscovery }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void, missionPhase: RoomMissionState['phase'], onDiscovery: () => void }) {
+  const stepAge = useRef(0)
   const pressedKeys = useRef(new Set<string>())
   const moving = useRef(false)
   const jumpQueued = useRef(false)
@@ -110,7 +112,10 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     const [x, , z] = velocity.current
     moving.current = Math.hypot(x, z) > 0.15
     const jumped = jumpQueued.current
+    if (jumped && jump.current.height === 0) playGameCue('jump')
     jump.current = advanceJump(jump.current, jumped, delta)
+    stepAge.current += delta
+    if (moving.current && jump.current.height === 0 && stepAge.current > 0.48) { playGameCue('step'); stepAge.current = 0 }
     jumpStage.current = jump.current.height > 0 ? 1 : 0
     jumpQueued.current = false
     explorer.current.position.y = -0.7 + jump.current.height
@@ -144,6 +149,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       const position: [number, number, number] = [explorer.current.position.x, 0, explorer.current.position.z]
       const taxi = taxiDestination(position, station.id)
       if (taxi) {
+        playGameCue('taxi')
         ride.current = { from: position, to: taxi, elapsed: 0 }
         if (rideVehicle.current) rideVehicle.current.visible = true
         explorer.current.rotation.y = Math.atan2(taxi[0] - position[0], taxi[2] - position[2])
@@ -336,7 +342,7 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
 export function NexusRoom({ station, onReturn, onStartMission, onTravel, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
   const reduced = useReducedMotion()
   const [discovery, setDiscovery] = useState({ activated: false, paused: false })
-  const interactDiscovery = () => setDiscovery((current) => toggleDiscovery(current, station.id))
+  const interactDiscovery = () => { playGameCue('fragment'); setDiscovery((current) => toggleDiscovery(current, station.id)) }
   const [arrivedStops, setArrivedStops] = useState<number[]>([])
   const missionActive = missionState?.phase === 'active'
   const missionReady = missionState ? isMissionReady(missionState) : false

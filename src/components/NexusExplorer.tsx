@@ -13,6 +13,7 @@ import { advanceDoubleJump, moveExplorer, movementFromKeys, smoothTurn, smoothVe
 import { needsVrm0Rotation } from './vrmOrientation'
 import { selectAvatarMotion, type AvatarMotion } from './avatarMotion'
 import { isInterfaceTarget } from './gameKeyboard'
+import { playGameCue } from './gameAudio'
 
 type NexusExplorerProps = {
   onMove?: (position: [number, number, number]) => void
@@ -132,6 +133,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
   const velocity = useRef<[number, number, number]>([0, 0, 0])
   const pulse = useRef<Group>(null)
   const pulseAge = useRef(10)
+  const stepAge = useRef(0)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -142,6 +144,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
       }
       if (event.code === 'KeyE' && !event.repeat && explorer.current) onInteract?.([explorer.current.position.x, 0, explorer.current.position.z])
       if (event.code === 'KeyQ' && !event.repeat && abilities.includes('wind') && explorer.current) {
+        playGameCue('pulse')
         pulseAge.current = 0
         onAbility?.('pulse', [explorer.current.position.x, 0, explorer.current.position.z])
       }
@@ -162,6 +165,8 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
   useFrame(({ clock }, delta) => {
     if (!explorer.current) return
     const nextJump = advanceDoubleJump(jump.current, jumpQueued.current, delta, abilities.includes('mecha'))
+    if (jumpQueued.current && jump.current.jumps === 0) playGameCue('jump')
+    if (nextJump.didDoubleJump) playGameCue('doubleJump')
     if (nextJump.didDoubleJump) { doubleSparkAge.current = 0; onAbility?.('jump', [explorer.current.position.x, 0, explorer.current.position.z]) }
     jump.current = nextJump.state
     jumpStage.current = jump.current.jumps
@@ -183,6 +188,8 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
     velocity.current = smoothVelocity(velocity.current, direction, delta, running ? 5.4 : 2.7)
     const [x, , z] = velocity.current
     moving.current = Math.hypot(x, z) > 0.15
+    stepAge.current += delta
+    if (moving.current && jump.current.height === 0 && stepAge.current > (running ? 0.3 : 0.48)) { playGameCue('step'); stepAge.current = 0 }
     if (moving.current) {
       const next = moveExplorer([explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta)
       explorer.current.position.x = next[0]
