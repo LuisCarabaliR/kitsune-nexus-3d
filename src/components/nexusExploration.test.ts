@@ -38,17 +38,17 @@ describe('nexus mission risk model', () => {
     const neon = getStation('neon')!
     const result = answerMission(readyMission('neon'), neon, neon.room.challenge.correctOption)
 
-    expect(result.reward).toEqual({ name: 'Pulso de neón', icon: '✦' })
+    expect(result.reward).toEqual({ name: 'Velocidad · Shift para correr', icon: '✦' })
   })
 
   it('only selects a mission gate when Lumi is close enough to it', () => {
-    expect(missionGateAtPosition([0, 0, 2.65])).toBe(1)
+    expect(missionGateAtPosition([0, 0, -7.5])).toBe(1)
     expect(missionGateAtPosition([8, 0, 8])).toBeNull()
   })
 
   it('selects a nearby gate when Lumi jumps and leaves it untouched otherwise', () => {
-    expect(selectGateOnJump([0, 0, 3.45], true)).toBe(1)
-    expect(selectGateOnJump([0, 0, 3.45], false)).toBeNull()
+    expect(selectGateOnJump([0, 0, -6.7], true)).toBe(1)
+    expect(selectGateOnJump([0, 0, -6.7], false)).toBeNull()
   })
 
   it('finds relics only when Lumi explores their physical location', () => {

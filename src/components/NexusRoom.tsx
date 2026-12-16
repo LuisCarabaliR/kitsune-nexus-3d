@@ -12,8 +12,8 @@ import type { Station } from '../data/stations'
 import { VrmLumi } from './NexusExplorer'
 import { isInterfaceTarget } from './gameKeyboard'
 import { playGameCue } from './gameAudio'
-import { advanceJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
-import { isMissionReady, missionGateAtPosition, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
+import { advanceDoubleJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
+import { isMissionReady, missionGateAtPosition, missionGatePositions, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
 import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
 import { NeonDistrict, TaxiStations } from './NeonDistrict'
@@ -26,6 +26,7 @@ import { nearDiscovery, toggleDiscovery } from './stationDiscoveryState'
 
 type NexusRoomProps = {
   station: Station
+  abilities: readonly Station['id'][]
   onReturn: () => void
   onStartMission: () => void
   onTravel: (id: Station['id']) => void
@@ -34,12 +35,15 @@ type NexusRoomProps = {
   onActivateRelic: (relicId: number) => void
 }
 
-function RoomNavigator({ station, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival, missionPhase, onDiscovery }: Pick<NexusRoomProps, 'station' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void, missionPhase: RoomMissionState['phase'], onDiscovery: () => void }) {
+function RoomNavigator({ station, abilities, missionActive, missionReady, celebrating, onMissionAnswer, onActivateRelic, onReturn, onStartMission, onTravel, arrivedStops, onTaxiArrival, missionPhase, onDiscovery }: Pick<NexusRoomProps, 'station' | 'abilities' | 'onMissionAnswer' | 'onActivateRelic' | 'onReturn' | 'onStartMission' | 'onTravel'> & { missionActive: boolean, missionReady: boolean, celebrating: boolean, arrivedStops: readonly number[], onTaxiArrival: (index: number) => void, missionPhase: RoomMissionState['phase'], onDiscovery: () => void }) {
   const stepAge = useRef(0)
   const pressedKeys = useRef(new Set<string>())
   const moving = useRef(false)
   const jumpQueued = useRef(false)
-  const jump = useRef({ height: 0, velocity: 0 })
+  const jump = useRef({ height: 0, velocity: 0, jumps: 0 })
+  const running = useRef(false)
+  const pulse = useRef<Group>(null)
+  const pulseAge = useRef(10)
   const jumpStage = useRef(0)
   const velocity = useRef<[number, number, number]>([0, 0, 0])
   const interactQueued = useRef(false)
@@ -69,6 +73,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
         event.preventDefault()
         interactQueued.current = true
       }
+      if (event.code === 'KeyQ' && !event.repeat && abilities.includes('wind')) { pulseAge.current = 0; playGameCue('pulse') }
       pressedKeys.current.add(event.code)
     }
     const onKeyUp = (event: KeyboardEvent) => {
@@ -81,7 +86,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
     }
-  }, [missionActive, station.id])
+  }, [missionActive, station.id, abilities])
 
   useFrame((_, delta) => {
     if (!explorer.current) return
@@ -108,15 +113,20 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
     const input = movementFromKeys(pressedKeys.current)
     const orbitTarget = (controls as OrbitControlsImpl | null)?.target
     const direction = steer(input, camera, orbitTarget?.x ?? explorer.current.position.x, orbitTarget?.z ?? explorer.current.position.z, explorer.current.rotation.y, delta)
-    velocity.current = smoothVelocity(velocity.current, direction, delta, 2.85)
+    running.current = abilities.includes('neon') && (pressedKeys.current.has('ShiftLeft') || pressedKeys.current.has('ShiftRight')) && Boolean(direction[0] || direction[2])
+    velocity.current = smoothVelocity(velocity.current, direction, delta, running.current ? 5.4 : 2.85)
     const [x, , z] = velocity.current
     moving.current = Math.hypot(x, z) > 0.15
     const jumped = jumpQueued.current
-    if (jumped && jump.current.height === 0) playGameCue('jump')
-    jump.current = advanceJump(jump.current, jumped, delta)
+    if (jumped && jump.current.jumps === 0) playGameCue('jump')
+    const nextJump = advanceDoubleJump(jump.current, jumped, delta, abilities.includes('mecha'))
+    if (nextJump.didDoubleJump) playGameCue('doubleJump')
+    jump.current = nextJump.state
+    pulseAge.current += delta
+    if (pulse.current) { pulse.current.visible = pulseAge.current < 0.6; pulse.current.position.z = 0.6 + pulseAge.current * 5; pulse.current.scale.setScalar(1 + pulseAge.current) }
     stepAge.current += delta
     if (moving.current && jump.current.height === 0 && stepAge.current > 0.48) { playGameCue('step'); stepAge.current = 0 }
-    jumpStage.current = jump.current.height > 0 ? 1 : 0
+    jumpStage.current = jump.current.jumps
     jumpQueued.current = false
     explorer.current.position.y = -0.7 + jump.current.height
     if (moving.current) {
@@ -154,7 +164,7 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
         if (rideVehicle.current) rideVehicle.current.visible = true
         explorer.current.rotation.y = Math.atan2(taxi[0] - position[0], taxi[2] - position[2])
         velocity.current = [0, 0, 0]
-        jump.current = { height: 0, velocity: 0 }
+        jump.current = { height: 0, velocity: 0, jumps: 0 }
       }
       const discovery = !taxi && nearDiscovery(position)
       if (discovery) onDiscovery()
@@ -180,7 +190,8 @@ function RoomNavigator({ station, missionActive, missionReady, celebrating, onMi
       <pointLight position={[0, -0.3, 0]} color="#4ae8ff" intensity={8} distance={5} />
     </group>
     <group position={[0, 0.55, 0]}>
-      <VrmLumi moving={moving} jumpStage={jumpStage} celebrating={celebrating} />
+      <VrmLumi moving={moving} running={running} jumpStage={jumpStage} celebrating={celebrating} />
+      <group ref={pulse} visible={false} position={[0, 0.7, 0.6]}><mesh><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#66ffd8" /></mesh><pointLight color="#66ffd8" intensity={6} distance={3} /></group>
       <mesh position={[0, -1.48, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.58, 0.67, 40]} /><meshBasicMaterial color="#b486ff" transparent opacity={0.78} /></mesh>
     </group>
   </group>
@@ -247,13 +258,13 @@ function MissionGate({ station, option, index, onAnswer }: { station: Station, o
     gate.current.position.y = Math.sin(clock.elapsedTime * 2 + index) * 0.1
   })
 
-  const x = (index - 1) * 2.15
+  const x = missionGatePositions[index][0]
   return <group ref={gate} position={[x, 0, 0]} onClick={(event) => { event.stopPropagation(); onAnswer(index) }}>
     <mesh castShadow><boxGeometry args={[1.35, 2.2, 0.32]} /><meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.35} metalness={0.82} roughness={0.18} /></mesh>
     <mesh position={[0, 0.1, 0.2]}><circleGeometry args={[0.35, 24]} /><meshBasicMaterial color={station.theme.secondary} /></mesh>
     <mesh position={[0, 0.1, 0.24]} rotation={[0, 0, Math.PI / 4]}><torusGeometry args={[0.5, 0.045, 10, 32]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.76} /></mesh>
     <pointLight position={[0, 0.25, 0.35]} color={station.theme.secondary} intensity={4.8} distance={3.4} />
-    <Text position={[0, 1.33, 0.25]} maxWidth={1.35} fontSize={0.13} color="#ffffff" anchorX="center" textAlign="center">{option}</Text>
+    <Text position={[0, 1.55, 0.25]} maxWidth={3.8} fontSize={0.25} color="#ffffff" anchorX="center" textAlign="center">{option}</Text>
   </group>
 }
 
@@ -339,7 +350,7 @@ function StationLandscape({ station }: Pick<NexusRoomProps, 'station'>) {
   </group>
 }
 
-export function NexusRoom({ station, onReturn, onStartMission, onTravel, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
+export function NexusRoom({ station, abilities, onReturn, onStartMission, onTravel, missionState, onMissionAnswer, onActivateRelic }: NexusRoomProps) {
   const reduced = useReducedMotion()
   const [discovery, setDiscovery] = useState({ activated: false, paused: false })
   const interactDiscovery = () => { playGameCue('fragment'); setDiscovery((current) => toggleDiscovery(current, station.id)) }
@@ -349,7 +360,7 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
   const inVoid = missionState?.phase === 'void'
   return (
     <group>
-      <RoomNavigator station={station} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} missionPhase={missionState?.phase ?? 'idle'} onDiscovery={interactDiscovery} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
+      <RoomNavigator station={station} abilities={abilities} missionActive={missionActive} missionReady={missionReady} celebrating={missionState?.phase === 'success'} missionPhase={missionState?.phase ?? 'idle'} onDiscovery={interactDiscovery} onStartMission={onStartMission} onTravel={onTravel} arrivedStops={arrivedStops} onTaxiArrival={(index) => setArrivedStops((current) => current.includes(index) ? current : [...current, index])} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} onReturn={onReturn} />
       <color attach="background" args={[station.id === 'wind' ? '#302315' : station.id === 'mecha' ? '#101923' : '#070b20']} />
       <fog attach="fog" args={[station.id === 'wind' ? '#6b4b25' : station.id === 'mecha' ? '#182735' : '#111032', 60, 120]} />
       <hemisphereLight args={['#bdc9ff', '#09020f', 1.05]} />
@@ -411,10 +422,10 @@ export function NexusRoom({ station, onReturn, onStartMission, onTravel, mission
       <StationDiscovery station={station} state={discovery} onInteract={interactDiscovery} />
       {missionActive && <MissionRelics station={station} activatedRelicIds={missionState?.activatedRelicIds ?? []} onActivateRelic={onActivateRelic} />}
       {missionReady && <MissionCourse station={station} />}
-      {missionReady && <group position={[0, -0.32, 2.65]}>
+      {missionReady && <group position={[0, -0.32, missionGatePositions[0][2]]}>
         {station.room.challenge.options.map((option, index) => <MissionGate key={option} station={station} option={option} index={index} onAnswer={onMissionAnswer} />)}
-        <Text position={[0, 2.7, 0]} maxWidth={6.2} fontSize={0.23} color="#ffffff" anchorX="center" textAlign="center">{station.room.challenge.question}</Text>
-        <Text position={[0, -1.05, 0]} fontSize={0.16} color="#ffb1d9" anchorX="center">SALTA SOBRE UNA RUTA O PRESIONA E · CLIC TAMBIÉN DISPONIBLE · 2 FALLAS = GRIETA</Text>
+        <Text position={[0, 3.2, 0]} maxWidth={13} fontSize={0.32} color="#ffffff" anchorX="center" textAlign="center">{station.room.challenge.question}</Text>
+        <Text position={[0, -1.05, 0]} fontSize={0.22} color="#ffb1d9" anchorX="center">SALTA EN UNA RUTA O PULSA E · 2 FALLAS = GRIETA</Text>
       </group>}
       {missionActive && !missionReady && <Text position={[0, 1.78, 1.7]} fontSize={0.2} color={station.theme.secondary} anchorX="center">ACTIVA LOS 3 FRAGMENTOS DE RESONANCIA PARA MATERIALIZAR LAS COMPUERTAS</Text>}
       {missionState?.phase === 'success' && missionState.reward && <RewardPulse name={missionState.reward.name} icon={missionState.reward.icon} />}

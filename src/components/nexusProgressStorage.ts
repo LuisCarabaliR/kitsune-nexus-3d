@@ -1,7 +1,9 @@
 import { createExplorationProgress, type ExplorationProgress } from './nexusExploration'
 import type { Station } from '../data/stations'
+import { createMission, type NexusMission } from './nexusMission'
 
 const storageKey = 'kitsune-nexus-exploration-v1'
+const missionKey = 'kitsune-nexus-cores-v1'
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 function isStationId(value: unknown): value is Station['id'] {
@@ -27,4 +29,17 @@ export function saveExplorationProgress(storage: StorageLike, progress: Explorat
 
 export function clearExplorationProgress(storage: StorageLike): void {
   storage.removeItem(storageKey)
+}
+
+export function loadMissionProgress(storage: StorageLike): NexusMission {
+  try {
+    const raw = storage.getItem(missionKey)
+    if (!raw) return createMission()
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return createMission()
+    return { activeCoreIds: [...new Set(parsed.filter(isStationId))] }
+  } catch { return createMission() }
+}
+export function saveMissionProgress(storage: StorageLike, mission: NexusMission): void {
+  try { storage.setItem(missionKey, JSON.stringify(mission.activeCoreIds)) } catch { /* Continue playing without storage. */ }
 }

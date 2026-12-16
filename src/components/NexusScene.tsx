@@ -155,7 +155,7 @@ export function NexusScene({ onSelect, mode = 'nexus', station = stations[0], ac
     <div className="nexus-canvas" role="img" aria-label="Escena 3D del Nexus Central con tres portales explorables">
       <Canvas camera={{ position: initialPlazaCamera.position, fov: 54 }} shadows dpr={[1, 1.5]}>
         <Suspense fallback={<Html center><p className="scene-loading" role="status">Cargando escenario 3D…</p></Html>}>
-          {mode === 'room' ? <NexusRoom key={station.id} station={station} onTravel={onSelect} onReturn={onReturnToNexus} onStartMission={onStartRoomMission} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : mode === 'final' ? <FinalArena step={finalStep} complete={finalComplete} onAction={onResonance} onReturn={onReturnToNexus} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={false} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
+          {mode === 'room' ? <NexusRoom key={station.id} station={station} abilities={activeCoreIds} onTravel={onSelect} onReturn={onReturnToNexus} onStartMission={onStartRoomMission} missionState={missionState} onMissionAnswer={onMissionAnswer} onActivateRelic={onActivateRelic} /> : mode === 'final' ? <FinalArena step={finalStep} complete={finalComplete} onAction={onResonance} onReturn={onReturnToNexus} /> : <NexusPlaza activeCoreIds={activeCoreIds} onActivateCore={onActivateCore} onSelect={onSelect} finalAvailable={false} finalUnlocked={finalUnlocked} finalComplete={finalComplete} onStartFinal={onStartFinal} onResonance={onResonance} />}
         </Suspense>
         <OrbitControls
           makeDefault

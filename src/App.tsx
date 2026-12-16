@@ -10,7 +10,7 @@ import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
 import { activateCore, createMission, isPortalUnlocked, missionProgress } from './components/nexusMission'
 import { activateRelic, answerMission, createExplorationProgress, createMissionState, isMissionReady, relicProgress, explorationCount, exploreStation, startMission, type RoomMissionState } from './components/nexusExploration'
-import { clearExplorationProgress, loadExplorationProgress, saveExplorationProgress } from './components/nexusProgressStorage'
+import { clearExplorationProgress, loadExplorationProgress, saveExplorationProgress, loadMissionProgress, saveMissionProgress } from './components/nexusProgressStorage'
 import { createFinalChallenge, playResonance } from './components/finalChallenge'
 import './styles.css'
 
@@ -18,7 +18,7 @@ export default function App() {
   const reducedMotion = useReducedMotion()
   const [selectedId, setSelectedId] = useState(stations[0].id)
   const [mode, setMode] = useState<ExperienceMode>('nexus')
-  const [mission, setMission] = useState(createMission)
+  const [mission, setMission] = useState(() => typeof window === 'undefined' ? createMission() : loadMissionProgress(window.localStorage))
   const [finalChallenge, setFinalChallenge] = useState(createFinalChallenge)
   const [finalStarted, setFinalStarted] = useState(false)
   const [challengeOpen, setChallengeOpen] = useState(false)
@@ -51,6 +51,7 @@ export default function App() {
   useEffect(() => {
     saveExplorationProgress(window.localStorage, exploration)
   }, [exploration])
+  useEffect(() => { saveMissionProgress(window.localStorage, mission) }, [mission])
   const leaveRoom = () => {
     setChallengeOpen(false)
     setChosenOption(null)
@@ -68,22 +69,23 @@ export default function App() {
     setRoomMission(createMissionState(selectedId))
     setMode(enterRoom(selectedId).mode)
   }
+  const answerRoom = (option: number) => {
+    const next = answerMission(roomMission, selectedStation, option)
+    setChosenOption(option)
+    setRoomMission(next)
+    if (next.phase === 'success') { setExploration((current) => exploreStation(current, selectedStation.id)); setMission((current) => activateCore(current, selectedStation.id)) }
+  }
 
   return (
     <main className="game-shell">
-      <section className="scene-layout" aria-label="Exploración 3D">
+      <section className={mode === 'room' && missionReady && roomMission.phase === 'active' ? 'scene-layout has-question' : 'scene-layout'} aria-label="Exploración 3D">
         <SceneErrorBoundary onReturn={leaveRoom}><NexusScene onSelect={(id) => {
           setSelectedId(id)
           setChallengeOpen(false)
           setChosenOption(null)
           setRoomMission(createMissionState(id))
           setMode(enterRoom(id).mode)
-        }} mode={mode} station={selectedStation} activeCoreIds={mission.activeCoreIds} onActivateCore={(id) => setMission((currentMission) => activateCore(currentMission, id))} finalUnlocked={progress === 3} finalAvailable={progress === 3 && finalStarted} finalComplete={finalChallenge.complete} finalStep={finalChallenge.step} onStartFinal={startFinal} onResonance={(index) => setFinalChallenge((current) => playResonance(current, index))} onReturnToNexus={leaveRoom} onStartRoomMission={startRoomChallenge} missionState={roomMission} onActivateRelic={(relicId) => setRoomMission((current) => activateRelic(current, relicId))} onMissionAnswer={(option) => {
-          const next = answerMission(roomMission, selectedStation, option)
-          setChosenOption(option)
-          setRoomMission(next)
-          if (next.phase === 'success') { setExploration((current) => exploreStation(current, selectedStation.id)); setMission((current) => activateCore(current, selectedStation.id)) }
-        }} /></SceneErrorBoundary>
+        }} mode={mode} station={selectedStation} activeCoreIds={mission.activeCoreIds} onActivateCore={(id) => setMission((currentMission) => activateCore(currentMission, id))} finalUnlocked={progress === 3} finalAvailable={progress === 3 && finalStarted} finalComplete={finalChallenge.complete} finalStep={finalChallenge.step} onStartFinal={startFinal} onResonance={(index) => setFinalChallenge((current) => playResonance(current, index))} onReturnToNexus={leaveRoom} onStartRoomMission={startRoomChallenge} missionState={roomMission} onActivateRelic={(relicId) => setRoomMission((current) => activateRelic(current, relicId))} onMissionAnswer={answerRoom} /></SceneErrorBoundary>
         {mode === 'final' && finalChallenge.complete && <section className="victory-overlay" role="region" aria-labelledby="victory-title" aria-live="polite">
           <div className="victory-card">
             <p className="panel-label">DESAFÍO FINAL COMPLETADO</p>
@@ -124,8 +126,15 @@ export default function App() {
             {mode === 'final' && <button className="room-action secondary" type="button" onClick={leaveRoom}>Volver al Nexus</button>}
           </section>}
           {finalChallenge.complete && <FinalQuiz />}
-          {exploredCount > 0 && <button className="room-action secondary reset-action" type="button" onClick={() => { clearExplorationProgress(window.localStorage); setExploration(createExplorationProgress()); setMission(createMission()); setFinalChallenge(createFinalChallenge()); setFinalStarted(false) }}>Reiniciar</button>}
+          {(exploredCount > 0 || progress > 0) && <button className="room-action secondary reset-action" type="button" onClick={() => { clearExplorationProgress(window.localStorage); setExploration(createExplorationProgress()); setMission(createMission()); setFinalChallenge(createFinalChallenge()); setFinalStarted(false) }}>Reiniciar</button>}
         </section>
+        {mode === 'room' && missionReady && roomMission.phase === 'active' && <section className="mission-question" aria-label="Pregunta de la misión" aria-live="polite">
+          <p className="panel-label">ELIGE UNA RESPUESTA · {selectedStation.name.toUpperCase()}</p>
+          <h2>{selectedStation.room.challenge.question}</h2>
+          <p>Acércate a una ruta y salta o pulsa E. También puedes elegir aquí:</p>
+          <div className="mission-answers">{selectedStation.room.challenge.options.map((option, index) => <button className="core-action" type="button" key={option} onClick={() => answerRoom(index)}>{String.fromCharCode(65 + index)}. {option}</button>)}</div>
+          <p>Intentos fallidos: {roomMission.failures}/2</p>
+        </section>}
         <aside className={mode === 'final' ? 'station-panel final-hidden' : 'station-panel'} aria-live="polite">
           <p className="panel-label">{mode === 'final' ? 'ARENA FINAL' : mode === 'room' ? 'SALA ACTIVA' : 'ESTACIÓN SELECCIONADA'}</p>
           <h2>{mode === 'room' ? `Sala: ${selectedStation.name}` : selectedStation.name}</h2>
@@ -152,14 +161,6 @@ export default function App() {
                 {[0, 1, 2].map((relicId) => <button className={roomMission.activatedRelicIds.includes(relicId) ? 'core-action active' : 'core-action'} key={relicId} type="button" disabled={roomMission.activatedRelicIds.includes(relicId)} onClick={() => setRoomMission((current) => activateRelic(current, relicId))}>Sincronizar fragmento {relicId + 1}</button>)}
               </div>
               <p className="challenge-feedback">{missionReady ? 'Las compuertas se materializaron: llega a una ruta, salta para elegir o usa E.' : 'Las compuertas aparecerán al sincronizar los tres fragmentos.'}</p>
-              {missionReady && <div className="core-actions" aria-label="Respuestas de la misión">
-                <p>{selectedStation.room.challenge.question}</p>
-                {selectedStation.room.challenge.options.map((option, index) => <button className="core-action" type="button" key={option} onClick={() => {
-                  const next = answerMission(roomMission, selectedStation, index)
-                  setRoomMission(next)
-                  if (next.phase === 'success') { setExploration((current) => exploreStation(current, selectedStation.id)); setMission((current) => activateCore(current, selectedStation.id)) }
-                }}>{option}</button>)}
-              </div>}
               <p className="mission-progress">Fallas de estabilidad: {roomMission.failures}/2</p>
               <p className="challenge-feedback">Una primera falla altera el núcleo. A la segunda, la grieta dimensional se abre bajo la exploradora.</p>
             </section> : <button className="room-action" type="button" onClick={startRoomChallenge}>Activar misión 3D</button>}

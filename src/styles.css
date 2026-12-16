@@ -132,6 +132,13 @@ h1 { margin: .35rem 0; font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -.
 
 .scene-loading, .scene-error { color: #f7f2ff; background: #100d2b; border: 1px solid #73e8ff; border-radius: 1rem; padding: 1rem; }
 .scene-loading { white-space: nowrap; }
+.mission-question { position: absolute; z-index: 6; top: 1rem; left: 50%; transform: translateX(-50%); width: min(34rem, 90vw); padding: 1rem; border: 1px solid #73e8ff; border-radius: 1rem; background: rgba(7, 10, 32, .96); box-shadow: 0 12px 40px #0009; }
+.has-question .game-hud, .has-question .game-mission { visibility: hidden; pointer-events: none; }
+.mission-question .panel-label { margin: 0; }
+.mission-question h2 { margin: .5rem 0; font-size: clamp(1rem, 1.6vw, 1.3rem); line-height: 1.35; }
+.mission-question p:not(.panel-label) { margin: .5rem 0; font-size: .87rem; }
+.mission-answers { display: grid; gap: .45rem; }
+.mission-answers .core-action { font-size: .95rem; text-align: left; }
 .motion-setting { display: flex; align-items: center; gap: .5rem; color: #e9faff; font-size: .82rem; }
 .motion-setting input { width: 1.15rem; height: 1.15rem; accent-color: #73e8ff; }
 .sound-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: #e9faff; font-size: .8rem; }
@@ -151,6 +158,8 @@ button:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px soli
   .game-hud, .game-mission, .game-shell .station-panel, .game-nav, .profile-dock, .game-shell .accessibility-note { position: static; transform: none; width: 100%; max-width: none; margin: 0; }
   .game-hud { order: 0; }
   .game-mission { order: 2; }
+  .mission-question { position: static; transform: none; width: 100%; order: 3; }
+  .has-question .game-hud, .has-question .game-mission { display: none; }
   .game-mission { max-height: none; overflow: visible; }
   .game-shell .station-panel { order: 3; }
   .game-shell .station-panel { max-height: none; overflow: visible; }

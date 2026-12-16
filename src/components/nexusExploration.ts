@@ -8,9 +8,9 @@ export type NexusReward = {
 }
 
 const stationRewards: Record<Station['id'], NexusReward> = {
-  neon: { name: 'Pulso de neón', icon: '✦' },
-  wind: { name: 'Paso aéreo', icon: '◌' },
-  mecha: { name: 'Blindaje PBR', icon: '⬡' },
+  neon: { name: 'Velocidad · Shift para correr', icon: '✦' },
+  wind: { name: 'Pulso · Q para lanzar energía', icon: '◌' },
+  mecha: { name: 'Doble salto · Espacio dos veces', icon: '⬡' },
 }
 
 export type RoomMissionState = {
@@ -26,9 +26,9 @@ export type ExplorationProgress = {
 }
 
 export const missionGatePositions: ReadonlyArray<readonly [number, number, number]> = [
-  [-2.15, 0, 2.65],
-  [0, 0, 2.65],
-  [2.15, 0, 2.65],
+  [-5, 0, -7.5],
+  [0, 0, -7.5],
+  [5, 0, -7.5],
 ]
 
 export const missionRelicPositions: ReadonlyArray<readonly [number, number, number]> = [

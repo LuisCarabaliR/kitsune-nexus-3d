@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./components/NexusScene', () => ({
   NexusScene: ({ onSelect, onActivateCore, onReturnToNexus, onMissionAnswer, onActivateRelic }: { onSelect: (id: string) => void, onActivateCore?: (id: 'mecha') => void, onReturnToNexus?: () => void, onMissionAnswer?: (option: number) => void, onActivateRelic?: (id: number) => void }) => (
@@ -19,6 +19,15 @@ vi.mock('./components/NexusScene', () => ({
 import App from './App'
 
 describe('App', () => {
+  beforeEach(() => window.localStorage.clear())
+  it('retains activated cores after reloading the application', () => {
+    const first = render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /Activar núcleo de Ciudad Neón/i }))
+    first.unmount()
+    render(<App />)
+    expect(screen.getByText(/Núcleos estabilizados: 1\/3/i)).toBeInTheDocument()
+    expect(screen.getByText(/Shift · correr/i)).toBeInTheDocument()
+  })
   it('allows reduced-motion preference to be selected and retained', () => {
     window.localStorage.removeItem('kitsune-reduced-motion')
     render(<App />)
@@ -110,7 +119,7 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: /Entrar a Ciudad Neón/i }))
     fireEvent.click(screen.getByRole('button', { name: /Activar misión 3D/i }))
     for (let index = 1; index <= 3; index += 1) fireEvent.click(screen.getByRole('button', { name: `Fragmento de escena ${index}` }))
-    fireEvent.click(screen.getByRole('button', { name: 'Emissive' }))
+    fireEvent.click(screen.getByRole('button', { name: /Emissive/i }))
     fireEvent.click(screen.getByRole('button', { name: /Volver al Nexus/i }))
     expect(screen.getByText(/Núcleos estabilizados: 1\/3/i)).toBeInTheDocument()
     expect(screen.getByText(/Objetivo: activa los núcleos pendientes.*Santuario del Viento, Hangar Mecha/i)).toBeInTheDocument()
