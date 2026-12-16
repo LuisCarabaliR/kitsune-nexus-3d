@@ -9,7 +9,7 @@ import { useFollowTurn } from './useFollowTurn'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm'
 import { VRMAnimationLoaderPlugin, createVRMAnimationClip } from '@pixiv/three-vrm-animation'
-import { advanceDoubleJump, moveExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
+import { advanceDoubleJump, canRunWithKeys, moveExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
 import { needsVrm0Rotation } from './vrmOrientation'
 import { selectAvatarMotion, type AvatarMotion } from './avatarMotion'
 import { isInterfaceTarget } from './gameKeyboard'
@@ -184,7 +184,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
     const input = movementFromKeys(pressedKeys.current)
     const orbitTarget = (controls as OrbitControlsImpl | null)?.target
     const direction = steer(input, camera, orbitTarget?.x ?? explorer.current.position.x, orbitTarget?.z ?? explorer.current.position.z, explorer.current.rotation.y, delta)
-    const running = abilities.includes('neon') && (pressedKeys.current.has('ShiftLeft') || pressedKeys.current.has('ShiftRight')) && Boolean(direction[0] || direction[2])
+    const running = canRunWithKeys(abilities, pressedKeys.current, direction)
     runningMotion.current = running
     velocity.current = smoothVelocity(velocity.current, direction, delta, running ? 5.4 : 2.7)
     const [x, , z] = velocity.current

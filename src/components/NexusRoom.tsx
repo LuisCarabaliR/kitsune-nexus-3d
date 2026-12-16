@@ -12,13 +12,13 @@ import type { Station } from '../data/stations'
 import { VrmLumi } from './NexusExplorer'
 import { isInterfaceTarget } from './gameKeyboard'
 import { playGameCue } from './gameAudio'
-import { advanceDoubleJump, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
+import { advanceDoubleJump, canRunWithKeys, moveRoomExplorer, movementFromKeys, smoothTurn, smoothVelocity } from './roomMovement'
 import { isMissionReady, missionGateAtPosition, missionGatePositions, missionRelicPositions, relicAtPosition, selectGateOnJump, type RoomMissionState } from './nexusExploration'
 import { MissionCourse } from './missionCourse'
 import { WorldScenery } from './WorldScenery'
 import { NeonDistrict, TaxiStations } from './NeonDistrict'
 import { taxiDestination, taxiRidePosition, taxiStopsForWorld } from './neonTaxi'
-import { missionEntranceAt, missionEntrances, nextWorld, transitEntranceAt, transitEntrances } from './missionEntrance'
+import { nextWorld, transitEntranceAt, transitEntrances } from './missionEntrance'
 import { getStation } from '../data/stations'
 import { shouldStartCoreMission, returnPortalPosition } from './roomCore'
 import { StationDiscovery } from './StationDiscovery'
@@ -113,7 +113,7 @@ function RoomNavigator({ station, abilities, missionActive, missionReady, celebr
     const input = movementFromKeys(pressedKeys.current)
     const orbitTarget = (controls as OrbitControlsImpl | null)?.target
     const direction = steer(input, camera, orbitTarget?.x ?? explorer.current.position.x, orbitTarget?.z ?? explorer.current.position.z, explorer.current.rotation.y, delta)
-    running.current = abilities.includes('neon') && (pressedKeys.current.has('ShiftLeft') || pressedKeys.current.has('ShiftRight')) && Boolean(direction[0] || direction[2])
+    running.current = canRunWithKeys(abilities, pressedKeys.current, direction)
     velocity.current = smoothVelocity(velocity.current, direction, delta, running.current ? 5.4 : 2.85)
     const [x, , z] = velocity.current
     moving.current = Math.hypot(x, z) > 0.15
@@ -125,7 +125,7 @@ function RoomNavigator({ station, abilities, missionActive, missionReady, celebr
     pulseAge.current += delta
     if (pulse.current) { pulse.current.visible = pulseAge.current < 0.6; pulse.current.position.z = 0.6 + pulseAge.current * 5; pulse.current.scale.setScalar(1 + pulseAge.current) }
     stepAge.current += delta
-    if (moving.current && jump.current.height === 0 && stepAge.current > 0.48) { playGameCue('step'); stepAge.current = 0 }
+    if (moving.current && jump.current.height === 0 && stepAge.current > (running.current ? 0.3 : 0.48)) { playGameCue('step'); stepAge.current = 0 }
     jumpStage.current = jump.current.jumps
     jumpQueued.current = false
     explorer.current.position.y = -0.7 + jump.current.height
@@ -137,14 +137,8 @@ function RoomNavigator({ station, abilities, missionActive, missionReady, celebr
         onTravel(nextWorld(station.id))
         return
       }
-      if (shouldStartCoreMission(station.id, next, missionPhase)) {
+      if (!abilities.includes(station.id) && shouldStartCoreMission(station.id, next, missionPhase)) {
         onStartMission()
-      }
-      if (station.id === 'neon' && missionEntranceAt(station.id, next)) {
-        explorer.current.position.set(0, -0.7, 4.4)
-        velocity.current = [0, 0, 0]
-        onStartMission()
-        return
       }
       if (!returning.current && Math.hypot(next[0], next[2] - returnPortalPosition(station.id)[2]) < 0.9) {
         returning.current = true
@@ -385,19 +379,12 @@ export function NexusRoom({ station, abilities, onReturn, onStartMission, onTrav
         <meshStandardMaterial color={station.theme.secondary} emissive={station.theme.secondary} emissiveIntensity={2.4} metalness={0.95} roughness={0.16} />
       </mesh>
       <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.45}>
-        <mesh position={[0, 0.3, 0]} castShadow onClick={(event) => { if (station.id !== 'neon' && missionState?.phase === 'idle') { event.stopPropagation(); onStartMission() } }}>
+        <mesh position={[0, 0.3, 0]} castShadow onClick={(event) => { if (!abilities.includes(station.id) && (!missionState || missionState.phase === 'idle')) { event.stopPropagation(); onStartMission() } }}>
           <icosahedronGeometry args={[1.25, 2]} />
           <meshStandardMaterial color={station.theme.primary} emissive={station.theme.primary} emissiveIntensity={1.5} metalness={0.7} roughness={0.17} />
         </mesh>
       </Float>
-      {station.id !== 'neon' && (!missionState || missionState.phase === 'idle') && <Text position={[0, 2.25, 0]} maxWidth={7} textAlign="center" fontSize={0.21} color="#ffffff" anchorX="center">ACÉRCATE AL NÚCLEO PARA INICIAR LA PRUEBA</Text>}
-      {station.id === 'neon' && missionEntrances(station.id).map(([x, , z], index) => <group key={`mission-entrance-${index}`} position={[x, 0.1, z]}>
-        <mesh><torusGeometry args={[1, 0.13, 16, 64]} /><meshStandardMaterial color={station.theme.secondary} emissive={station.theme.primary} emissiveIntensity={2} /></mesh>
-        <mesh><circleGeometry args={[0.86, 48]} /><meshBasicMaterial color={station.theme.secondary} transparent opacity={0.42} side={2} /></mesh>
-        <pointLight color={station.theme.secondary} intensity={8} distance={5} />
-        <Text position={[0, 1.5, 0]} maxWidth={4} textAlign="center" fontSize={0.2} color="#ffffff" anchorX="center">PRUEBA DEL NÚCLEO</Text>
-        <Text position={[0, 1.2, 0]} fontSize={0.14} color="#ffffff" anchorX="center">ATRAVIESA PARA ENTRAR</Text>
-      </group>)}
+      {(!missionState || missionState.phase === 'idle') && <Text position={[0, 2.25, 0]} maxWidth={7} textAlign="center" fontSize={0.21} color="#ffffff" anchorX="center">{abilities.includes(station.id) ? 'NÚCLEO ESTABILIZADO · HABILIDAD ACTIVA' : 'ACÉRCATE O TOCA EL NÚCLEO PARA INICIAR'}</Text>}
       {transitEntrances(station.id, arrivedStops).map(([x, , z], index) => <group key={`transit-entrance-${index}`} position={[x, 0.1, z]} onClick={(event) => { event.stopPropagation(); onTravel(nextWorld(station.id)) }}>
         <mesh><torusGeometry args={[1, 0.13, 16, 64]} /><meshStandardMaterial color="#5adfff" emissive="#477dff" emissiveIntensity={2} /></mesh>
         <mesh><circleGeometry args={[0.86, 48]} /><meshBasicMaterial color="#5995ff" transparent opacity={0.42} side={2} /></mesh>

@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { advanceDoubleJump, advanceJump, moveExplorer, moveRoomExplorer, smoothTurn, smoothVelocity } from './roomMovement'
+import { advanceDoubleJump, advanceJump, canRunWithKeys, moveExplorer, moveRoomExplorer, smoothTurn, smoothVelocity } from './roomMovement'
 import { taxiDestination, taxiStopsForWorld } from './neonTaxi'
 
 describe('expanded Nexus movement', () => {
+  it('enables sprint only after obtaining Neón and holding shift while moving', () => {
+    const shift = new Set(['ShiftLeft', 'KeyW'])
+    expect(canRunWithKeys([], shift, [0, 0, -1])).toBe(false)
+    expect(canRunWithKeys(['neon'], shift, [0, 0, -1])).toBe(true)
+    expect(canRunWithKeys(['neon'], new Set(['KeyW']), [0, 0, -1])).toBe(false)
+    expect(canRunWithKeys(['neon'], shift, [0, 0, 0])).toBe(false)
+  })
   it('allows one extra jump only when unlocked and restores jumps on landing', () => {
     const first = advanceDoubleJump({ height: 0, velocity: 0, jumps: 0 }, true, 0.05, true)
     const second = advanceDoubleJump(first.state, true, 0.05, true)

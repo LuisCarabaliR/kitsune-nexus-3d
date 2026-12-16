@@ -3,6 +3,9 @@ export type ExplorerPosition = [number, number, number]
 export type JumpState = { height: number, velocity: number }
 export type DoubleJumpState = JumpState & { jumps: number }
 export type RoomId = 'neon' | 'wind' | 'mecha'
+export function canRunWithKeys(abilities: readonly RoomId[], keys: ReadonlySet<string>, direction: MovementVector): boolean {
+  return abilities.includes('neon') && (keys.has('ShiftLeft') || keys.has('ShiftRight')) && Boolean(direction[0] || direction[2])
+}
 
 const plazaLimit = 30
 type CircleObstacle = { kind: 'circle'; x: number; z: number; radius: number }
