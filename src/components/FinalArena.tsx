@@ -57,7 +57,7 @@ export function FinalArena({ step, complete, onAction, onReturn }: Props) {
     <group position={[0, 0.7, -19]}><mesh><icosahedronGeometry args={[1.05, 2]} /><meshStandardMaterial color={complete ? '#8dffe0' : '#b787ff'} emissive={complete ? '#57ffc3' : '#7550ce'} emissiveIntensity={2} metalness={0.7} /></mesh><mesh rotation={[1, 0.2, 0]}><torusGeometry args={[1.6, 0.07, 12, 64]} /><meshBasicMaterial color="#8cefff" /></mesh></group>
     {complete && <VictoryEffect />}
     <group position={[0, 0, 12]} onClick={(event) => { event.stopPropagation(); onReturn() }}><mesh><torusGeometry args={[1.1, 0.14, 16, 64]} /><meshStandardMaterial color="#64eaff" emissive="#286fff" emissiveIntensity={1.5} /></mesh><Text position={[0, 1.6, 0]} color="#fff" fontSize={0.25} anchorX="center">VOLVER AL NEXUS</Text></group>
-    <NexusExplorer initialPosition={[0, -0.7, 9]} abilities={['neon', 'wind', 'mecha']} celebrating={complete} onMove={(position) => {
+    <NexusExplorer collisionZone="final" initialPosition={[0, -0.7, 9]} abilities={['neon', 'wind', 'mecha']} celebrating={complete} onMove={(position) => {
       if (Math.hypot(position[0] - markers[0].x, position[2] - markers[0].z) > 2) enteredRun.current = false
     }} onAbility={(ability, position) => {
       const index = ability === 'run' ? 0 : ability === 'pulse' ? 1 : 2

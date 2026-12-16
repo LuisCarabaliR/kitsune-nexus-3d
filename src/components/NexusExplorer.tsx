@@ -16,6 +16,7 @@ import { isInterfaceTarget } from './gameKeyboard'
 import { playGameCue } from './gameAudio'
 
 type NexusExplorerProps = {
+  collisionZone?: 'plaza' | 'final'
   onMove?: (position: [number, number, number]) => void
   initialPosition?: [number, number, number]
   onInteract?: (position: [number, number, number]) => void
@@ -117,7 +118,7 @@ export function VrmLumi({ moving, running, jumpStage, celebrating = false }: { m
   </group>
 }
 
-export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], celebrating = false, initialPosition = [0, -0.7, 4.8] }: NexusExplorerProps) {
+export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], celebrating = false, initialPosition = [0, -0.7, 4.8], collisionZone = 'plaza' }: NexusExplorerProps) {
   const { camera, controls } = useThree()
   const steer = useFollowTurn(controls as OrbitControlsImpl | null)
   const explorer = useRef<Group>(null)
@@ -191,7 +192,7 @@ export function NexusExplorer({ onMove, onInteract, onAbility, abilities = [], c
     stepAge.current += delta
     if (moving.current && jump.current.height === 0 && stepAge.current > (running ? 0.3 : 0.48)) { playGameCue('step'); stepAge.current = 0 }
     if (moving.current) {
-      const next = moveExplorer([explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta)
+      const next = moveExplorer([explorer.current.position.x, 0, explorer.current.position.z], velocity.current, delta, collisionZone)
       explorer.current.position.x = next[0]
       explorer.current.position.z = next[2]
       if (running) onAbility?.('run', next)
