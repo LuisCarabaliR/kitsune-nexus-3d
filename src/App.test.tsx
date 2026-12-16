@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -20,10 +20,10 @@ import EntryApp, { Game as App } from './App'
 
 describe('App', () => {
   beforeEach(() => window.localStorage.clear())
-  it('shows the original entry screen and opens the game', () => {
+  it('shows the original entry screen and opens the game', async () => {
     render(<EntryApp />)
     expect(screen.getByRole('button', { name: /Activar música/i })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Abrir el Nexus/i }))
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Abrir el Nexus/i })) })
     expect(screen.getByRole('region', { name: /Exploración 3D/i })).toBeInTheDocument()
   })
   it('retains activated cores after reloading the application', () => {

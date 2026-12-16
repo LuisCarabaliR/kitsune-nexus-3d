@@ -3,12 +3,12 @@ import { enableGameAudio, muteGameAudio, setAudioWorld, setGameVolume } from './
 import type { ExperienceMode } from './nexusNavigation'
 import type { Station } from '../data/stations'
 
-export function SoundControls({ mode, stationId }: { mode: ExperienceMode; stationId: Station['id'] }) {
-  const [enabled, setEnabled] = useState(false)
-  const [volume, setVolume] = useState(0.3)
+export function SoundControls({ mode, stationId, initiallyEnabled = false }: { mode: ExperienceMode; stationId: Station['id']; initiallyEnabled?: boolean }) {
+  const [enabled, setEnabled] = useState(initiallyEnabled)
+  const [volume, setVolume] = useState(0.5)
   const [unavailable, setUnavailable] = useState(false)
   useEffect(() => { setAudioWorld(mode === 'room' ? stationId : mode === 'final' ? 'final' : 'nexus') }, [mode, stationId])
-  useEffect(() => () => muteGameAudio(), [])
+  useEffect(() => { if (initiallyEnabled) setEnabled(true) }, [initiallyEnabled])
   const toggle = async () => {
     if (enabled) { muteGameAudio(); setEnabled(false); return }
     const started = await enableGameAudio()

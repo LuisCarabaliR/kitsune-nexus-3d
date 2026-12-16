@@ -6,7 +6,7 @@ import { StationInfo } from './components/StationInfo'
 import { setReducedMotion, useReducedMotion } from './components/motionPreference'
 import { SoundControls } from './components/SoundControls'
 import { Intro } from './components/Intro'
-import { playGameCue } from './components/gameAudio'
+import { enableGameAudio, playGameCue } from './components/gameAudio'
 import { getStation, stations } from './data/stations'
 import { enterRoom, returnToNexus, type ExperienceMode } from './components/nexusNavigation'
 import { activateCore, createMission, isPortalUnlocked, missionProgress } from './components/nexusMission'
@@ -15,7 +15,7 @@ import { clearExplorationProgress, loadExplorationProgress, saveExplorationProgr
 import { createFinalChallenge, playResonance } from './components/finalChallenge'
 import './styles.css'
 
-export function Game() {
+export function Game({ initiallyAudioEnabled = false }: { initiallyAudioEnabled?: boolean } = {}) {
   const reducedMotion = useReducedMotion()
   const [selectedId, setSelectedId] = useState(stations[0].id)
   const [mode, setMode] = useState<ExperienceMode>('nexus')
@@ -105,7 +105,7 @@ export function Game() {
         <section className="mission-panel game-mission" aria-label="Misión del Nexus">
           <p className="panel-label">NÚCLEOS DE ENERGÍA</p>
           <label className="motion-setting"><input type="checkbox" checked={reducedMotion} onChange={(event) => setReducedMotion(event.target.checked)} /> Reducir efectos de movimiento</label>
-          <SoundControls mode={mode} stationId={selectedStation.id} />
+          <SoundControls mode={mode} stationId={selectedStation.id} initiallyEnabled={initiallyAudioEnabled} />
           <p role="status">{progress < stations.length
             ? `Objetivo: activa los núcleos pendientes en el orden que prefieras: ${stations.filter((station) => !mission.activeCoreIds.includes(station.id)).map((station) => station.name).join(', ')}.`
             : finalChallenge.complete ? 'Objetivo completado: el Nexus está estabilizado.' : 'Objetivo: acércate al núcleo central para iniciar la prueba final.'}</p>
@@ -211,5 +211,11 @@ export function Game() {
 
 export default function App() {
   const [entered, setEntered] = useState(false)
-  return entered ? <Game /> : <Intro onEnter={() => setEntered(true)} />
+  const [audioEnabled, setAudioEnabled] = useState(false)
+  const enter = () => {
+    const start = enableGameAudio()
+    setEntered(true)
+    void start.then(setAudioEnabled)
+  }
+  return entered ? <Game initiallyAudioEnabled={audioEnabled} /> : <Intro onEnter={enter} />
 }

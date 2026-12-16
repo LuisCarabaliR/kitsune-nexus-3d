@@ -15,7 +15,7 @@ let context: AudioContext | null = null
 let master: GainNode | null = null
 let atmosphere: { tone: OscillatorNode; toneGain: GainNode; noise: AudioBufferSourceNode; noiseGain: GainNode; filter: BiquadFilterNode } | null = null
 let enabled = false
-let volume = 0.3
+let volume = 0.5
 let world: World = 'nexus'
 
 function initialize(): boolean {
@@ -94,7 +94,7 @@ export function playGameCue(cue: Cue) {
   osc.frequency.setValueAtTime(start, now)
   osc.frequency.exponentialRampToValueAtTime(end, now + duration)
   envelope.gain.setValueAtTime(0.0001, now)
-  envelope.gain.exponentialRampToValueAtTime(cue === 'step' ? 0.075 : 0.16, now + 0.025)
+  envelope.gain.exponentialRampToValueAtTime(cue === 'step' ? 0.12 : 0.16, now + 0.025)
   envelope.gain.exponentialRampToValueAtTime(0.0001, now + duration)
   osc.connect(envelope).connect(master)
   osc.start(now)
@@ -108,7 +108,7 @@ export function playGameCue(cue: Cue) {
     filter.type = 'bandpass'
     filter.frequency.value = 900
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.exponentialRampToValueAtTime(0.12, now + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.24, now + 0.008)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09)
     texture.connect(filter).connect(gain).connect(master)
     texture.start(now, Math.random())
